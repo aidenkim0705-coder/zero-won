@@ -1,0 +1,7 @@
+node_modules/
+site/
+.preview/
+.env
+# API 응답 원문은 공개 저장소에 올리지 않음(세어 본 결과인 data/derived.json만 올림)
+data/raw/
+data/status.json

@@ -1,0 +1,83 @@
+name: 새 주 자료 받아 다시 만들기
+
+# 날마다 한 번 GenRank.com에 새 측정 주가 끝났는지 묻고, 새 주가 있으면 받아서 세고 다시 배포함.
+# 받지 못한 날은 지난 주 자료로 만들고 화면 맨 위에 까닭을 알림.
+on:
+  schedule:
+    - cron: '17 21 * * *' # 매일 06:17 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      weeks:
+        description: 몇 주 치를 받을지 (1~24)
+        default: '8'
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 배포 주소 정하기
+        run: |
+          echo "SITE=https://${GITHUB_REPOSITORY_OWNER}.github.io" >> "$GITHUB_ENV"
+          echo "BASE=/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
+          echo "REPO=https://github.com/${GITHUB_REPOSITORY}" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 받아 둔 API 응답 꺼내기 (이미 받은 주는 다시 부르지 않음)
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: genrank-raw-${{ github.run_id }}
+          restore-keys: genrank-raw-
+      - name: GenRank.com API에서 새 주 받기
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          WEEKS: ${{ inputs.weeks || '8' }}
+        run: npm run fetch
+      - name: 답 원문 세기
+        run: npm run derive
+      - name: 페이지 만들기
+        run: npm run build
+      - name: 공유 그림 만들기
+        run: |
+          npx playwright install --with-deps chromium
+          npm run og
+      - name: 휴대폰 폭 여섯에서 재고 눌러 보기
+        run: npm test
+      - name: 센 결과를 저장소에 남기기
+        run: |
+          if ! git diff --quiet data/derived.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/derived.json docs/measure.json
+            git commit -m "새 주 자료 반영: $(node -p "require('./data/derived.json').week") 주"
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

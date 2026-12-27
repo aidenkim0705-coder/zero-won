@@ -1,0 +1,21 @@
+{
+  "name": "zero-won",
+  "version": "1.0.0",
+  "description": "천장까지 0원: AI가 추천한 모바일 게임, 지르기 전에 공개 확률 그대로 0원으로 먼저 돌려 보는 뽑기",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "fetch": "node --env-file-if-exists=.env src/fetch.mjs",
+    "derive": "node src/derive.mjs",
+    "build": "node src/build.mjs",
+    "og": "node src/og.mjs",
+    "start": "node src/serve.mjs",
+    "test": "node test/phone.mjs",
+    "week": "npm run fetch && npm run derive && npm run build && npm run og"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
