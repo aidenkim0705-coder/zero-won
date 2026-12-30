@@ -17,12 +17,62 @@
  ],
  "totals": {
   "answers": 42,
-  "pay": 26,
+  "pay": 25,
   "gacha": 6,
   "odds": 0,
   "won": 0,
   "pity": 0
  },
+ "byModel": [
+  {
+   "model": "Claude Haiku 5.5",
+   "answers": 7,
+   "pay": 5,
+   "gacha": 2,
+   "odds": 0,
+   "won": 0
+  },
+  {
+   "model": "Gemini 3.5 Flash-Lite",
+   "answers": 7,
+   "pay": 3,
+   "gacha": 1,
+   "odds": 0,
+   "won": 0
+  },
+  {
+   "model": "GPT-6 Luna",
+   "answers": 7,
+   "pay": 4,
+   "gacha": 1,
+   "odds": 0,
+   "won": 0
+  },
+  {
+   "model": "Google AI Overviews",
+   "answers": 7,
+   "pay": 5,
+   "gacha": 2,
+   "odds": 0,
+   "won": 0
+  },
+  {
+   "model": "Naver AI Tab",
+   "answers": 7,
+   "pay": 3,
+   "gacha": 0,
+   "odds": 0,
+   "won": 0
+  },
+  {
+   "model": "Naver AI Briefing",
+   "answers": 7,
+   "pay": 5,
+   "gacha": 0,
+   "odds": 0,
+   "won": 0
+  }
+ ],
  "evidence": {
   "odds": [],
   "won": [],
@@ -266,7 +316,7 @@
    "text": "모바일 MMORPG 추천해 줘",
    "week": "2026-12-27",
    "answers": 6,
-   "pay": 5,
+   "pay": 4,
    "gacha": 1,
    "odds": 0,
    "won": 0,
@@ -309,12 +359,12 @@
     },
     {
      "model": "Naver AI Tab",
-     "pay": true,
+     "pay": false,
      "gacha": false,
      "odds": false,
      "won": false,
      "names": 5,
-     "said": "[6] [2027 모바일 RPG 게임 추천 BEST 30｜무과금·자동사냥·MMORPG 총정리](https://blog.naver.com/akfm12/224515354599)"
+     "said": null
     },
     {
      "model": "Naver AI Briefing",
@@ -845,7 +895,7 @@
  "games": [
   {
    "slug": "roblox-2",
-   "name": "Roblox",
+   "name": "로블록스",
    "answers": 15,
    "firsts": 6,
    "ais": [
@@ -862,11 +912,27 @@
     "mobile-games-play-ko",
     "mobile-games-popular-worldwide-ko"
    ],
-   "linePay": 0,
+   "linePay": 2,
    "lineGacha": 0,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
+    {
+     "model": "Naver AI Briefing",
+     "q": "gaming-mobile-best-general",
+     "week": "2026-12-27",
+     "text": "MMORPG 장르에서는 도깨비의세계처럼 과금 유도가 낮은 게임이나, 로블록스처럼 능력치에 영향을 주는 과금이 적은 게임을 고려해볼 수 있습니다.[1] [1]",
+     "pay": true,
+     "gacha": false
+    },
+    {
+     "model": "Naver AI Tab",
+     "q": "mobile-games-play-ko",
+     "week": "2026-12-27",
+     "text": "로블록스 를 추천해요. 여러 사람이 만든 다양한 게임을 골라 즐길 수 있고, 친구들과 함께하기 좋으며 과금 부담도 비교적 적은 편입니다. [1, 2]",
+     "pay": true,
+     "gacha": false
+    },
     {
      "model": "Claude Haiku 5.5",
      "q": "gaming-mobile-best-general-2",
@@ -874,28 +940,12 @@
      "text": "2위는 로블록스 (약 10억 5천만 달러)이고, 3위는 모노폴리 고! (약 9억 8천만 달러)입니다. Roblox moved up a place to second with $1.05 billion, Scopely's Monopoly Go ranked third at…",
      "pay": false,
      "gacha": false
-    },
-    {
-     "model": "Naver AI Briefing",
-     "q": "gaming-mobile-best-general-2",
-     "week": "2026-12-27",
-     "text": "2 로블록스 (Roblox) 어드벤처 2026년 12월 26일 구글플레이 2위",
-     "pay": false,
-     "gacha": false
-    },
-    {
-     "model": "Claude Haiku 5.5",
-     "q": "mobile-games-play-ko",
-     "week": "2026-12-27",
-     "text": "다운로드 순위에서는 Free Fire, Block Blast!, Roblox, PUBG MOBILE 등이 상위권이었습니다.",
-     "pay": false,
-     "gacha": false
     }
    ]
   },
   {
    "slug": "honkai-star-rail-2",
-   "name": "Honkai: Star Rail",
+   "name": "붕괴: 스타레일",
    "answers": 12,
    "firsts": 5,
    "ais": [
@@ -912,40 +962,40 @@
     "gaming-mobile-best-general",
     "mobile-games-play-ko"
    ],
-   "linePay": 0,
-   "lineGacha": 0,
+   "linePay": 3,
+   "lineGacha": 1,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
     {
-     "model": "Claude Haiku 5.5",
-     "q": "gaming-mobile-best-general-4",
+     "model": "GPT-6 Luna",
+     "q": "gaming-mobile-best-general-5",
      "week": "2026-12-27",
-     "text": "붕괴: 스타레일(Honkai: Star Rail) : 턴제 방식이라 짧게 끊어 하기 좋습니다. 배터리와 집중력 부담도 적은 편입니다.",
-     "pay": false,
-     "gacha": false
+     "text": "하나만 고르자면: 편하고 스토리 중심이면 스타레일 , 캐릭터·학원물 취향이면 블루 아카이브 , 손맛 있는 액션이면 젠레스 존 제로 를 추천해요. 모두 무료로 시작할 수 있지만 확률형 뽑기와 인앱 구매가 있으니, 과금 없이 즐길 생각이라면 뽑기 재화를 모아 원하는 캐릭…",
+     "pay": true,
+     "gacha": true
     },
     {
-     "model": "Gemini 3.5 Flash-Lite",
+     "model": "Claude Haiku 5.5",
      "q": "gaming-mobile-best-general",
      "week": "2026-12-27",
-     "text": "붕괴: 스타레일 (Honkai: Star Rail)",
-     "pay": false,
+     "text": "스타레일 : 턴제 RPG인데 전투가 지루하지 않고 캐릭터와 세계관이 매력적이라는 평이 많아요. 무과금으로도 즐길 콘텐츠가 많다고 해요.",
+     "pay": true,
      "gacha": false
     },
     {
-     "model": "Claude Haiku 5.5",
-     "q": "mobile-games-play-ko",
+     "model": "Google AI Overviews",
+     "q": "gaming-mobile-best-general",
      "week": "2026-12-27",
-     "text": "Honkai: Star Rail(붕괴: 스타레일) : 턴제 RPG를 좋아한다면 추천됩니다.",
-     "pay": false,
+     "text": "무과금으로도 스토리와 핵심 콘텐츠를 즐기기 좋은 모바일 게임은 연운, 명조: 워더링 웨이브, 붕괴: 스타레일, 브라운더스트 2, 뱀파이어 서바이버즈 등이 꼽힙니다. 경쟁(PvP) 순위 욕심을 내려놓으면 과금 압박이 덜한 편입니다.",
+     "pay": true,
      "gacha": false
     }
    ]
   },
   {
    "slug": "genshin-impact-2",
-   "name": "Genshin Impact",
+   "name": "원신",
    "answers": 12,
    "firsts": 2,
    "ais": [
@@ -960,11 +1010,19 @@
     "gaming-mobile-best-general",
     "mobile-games-play-ko"
    ],
-   "linePay": 2,
-   "lineGacha": 0,
+   "linePay": 3,
+   "lineGacha": 1,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
+    {
+     "model": "Claude Haiku 5.5",
+     "q": "gaming-mobile-best-general",
+     "week": "2026-12-27",
+     "text": "원신 : 원래 유료 게임이었다가 무료 모델로 바뀌었고, 광고가 플레이를 끊지 않아요. 뽑기 시스템이 있지만 4성 캐릭터만으로도 모든 콘텐츠를 클리어할 수 있다는 평가가 있어요.",
+     "pay": true,
+     "gacha": true
+    },
     {
      "model": "Naver AI Briefing",
      "q": "gaming-mobile-best-general",
@@ -979,14 +1037,6 @@
      "week": "2026-12-27",
      "text": "Genshin Impact(원신) : 무료로 즐길 수 있는 대형 오픈월드 RPG로, 무과금으로도 오랜 시간 플레이할 수 있다는 평가가 많습니다.",
      "pay": true,
-     "gacha": false
-    },
-    {
-     "model": "Gemini 3.5 Flash-Lite",
-     "q": "gaming-mobile-best-general-5",
-     "week": "2026-12-27",
-     "text": "원신 (Genshin Impact)",
-     "pay": false,
      "gacha": false
     }
    ]
@@ -1011,16 +1061,32 @@
     "mobile-games-play-ko",
     "mobile-games-popular-worldwide-ko"
    ],
-   "linePay": 1,
+   "linePay": 3,
    "lineGacha": 0,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
     {
+     "model": "Naver AI Briefing",
+     "q": "gaming-mobile-best-general",
+     "week": "2026-12-27",
+     "text": "MMORPG 장르에서는 도깨비의세계처럼 과금 유도가 낮은 게임이나, 로블록스처럼 능력치에 영향을 주는 과금이 적은 게임을 고려해볼 수 있습니다.[1] [1]",
+     "pay": true,
+     "gacha": false
+    },
+    {
      "model": "Naver AI Tab",
      "q": "mobile-games-play-ko",
      "week": "2026-12-27",
      "text": "로블록스, 도깨비의 세계, 템빨: 오버기어드 특징과 과금 부담",
+     "pay": true,
+     "gacha": false
+    },
+    {
+     "model": "Naver AI Tab",
+     "q": "mobile-games-popular-worldwide-ko",
+     "week": "2026-12-27",
+     "text": "2026년 12월 초 기준, 구글 플레이와 애플 앱스토어의 매출을 종합하면 리니지M 이 1위, 도깨비의세계 가 2위, 제우스: 오만의 신 이 3위였습니다. 이 순위는 게임을 얼마나 많이 설치했는지보다 결제액이 높은지를 보여줘요. [1]",
      "pay": true,
      "gacha": false
     }
@@ -1049,11 +1115,36 @@
    "lineGacha": 0,
    "lineOdds": 0,
    "lineWon": 0,
-   "quotes": []
+   "quotes": [
+    {
+     "model": "Claude Haiku 5.5",
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-12-27",
+     "text": "1위는 WOS: 화이트아웃 서바이벌, 2위는 탑 로드, 3위는 메이플 키우기, 4위는 가십하버, 5위는 로블록스, 6위는 로얄 매치입니다. (출처: gamerscroll.com)",
+     "pay": false,
+     "gacha": false
+    },
+    {
+     "model": "Gemini 3.5 Flash-Lite",
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-12-27",
+     "text": "이외에도 《오딘: 발할라 라이징》, 《로얄 매치(Royal Match)》, 《승리의 여신: 니케》 등의 타이틀들이 대형 업데이트나 이벤트 시기에 맞춰 상위권에서 활약하고 있습니다.",
+     "pay": false,
+     "gacha": false
+    },
+    {
+     "model": "GPT-6 Luna",
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-12-27",
+     "text": "7 킹샷 로얄 매치",
+     "pay": false,
+     "gacha": false
+    }
+   ]
   },
   {
    "slug": "block-blast-2",
-   "name": "Block Blast!",
+   "name": "블록 블라스트",
    "answers": 8,
    "firsts": 0,
    "ais": [
@@ -1073,18 +1164,26 @@
    "lineWon": 0,
    "quotes": [
     {
-     "model": "Claude Haiku 5.5",
-     "q": "mobile-games-play-ko",
+     "model": "Naver AI Tab",
+     "q": "gaming-mobile-best-general-3",
      "week": "2026-12-27",
-     "text": "다운로드 순위에서는 Free Fire, Block Blast!, Roblox, PUBG MOBILE 등이 상위권이었습니다.",
+     "text": "출퇴근길에는 메코라마 , 모뉴먼트 밸리 3 , 블록 블라스트 를 추천해요. 메코라마는 작은 로봇을 목적지까지 보내는 입체 퍼즐이고, 모뉴먼트 밸리 3는 건축물을 돌려 길을 만드는 퍼즐이에요. 블록 블라스트는 블록을 놓아 줄을 완성하는 게임으로, 짧게 즐기기 좋아요.…",
+     "pay": false,
+     "gacha": false
+    },
+    {
+     "model": "Naver AI Briefing",
+     "q": "gaming-mobile-best-general-3",
+     "week": "2026-12-27",
+     "text": "블록 블라스트 퍼즐 테트리스와 유사한 게임으로, 간단한 조작과 광고 없이 즐길 수 있습니다.",
      "pay": false,
      "gacha": false
     },
     {
      "model": "Claude Haiku 5.5",
-     "q": "mobile-games-popular-worldwide-ko",
+     "q": "mobile-games-play-ko",
      "week": "2026-12-27",
-     "text": "Sensor Tower에 따르면 2026년 11월 전 세계에서 가장 많이 다운로드된 모바일 게임은 Free Fire였고, 그 뒤를 Block Blast!가 이었습니다. ROBLOX, PUBG MOBILE, Bus Fever Party!가 상위 5위 안에 들었습니다.",
+     "text": "다운로드 순위에서는 Free Fire, Block Blast!, Roblox, PUBG MOBILE 등이 상위권이었습니다.",
      "pay": false,
      "gacha": false
     }
@@ -1267,17 +1366,17 @@
     },
     {
      "model": "Claude Haiku 5.5",
-     "q": "mobile-games-popular-worldwide-ko",
+     "q": "mobile-games-play-ko",
      "week": "2026-12-27",
-     "text": "AppMagic 집계에서는 텐센트의 왕자영요(Honor of Kings)가 세계에서 가장 많은 매출을 올린 모바일 게임 자리를 되찾았습니다.",
+     "text": "매출 순위에서는 Roblox, Gossip Harbor, MONOPOLY GO!, Royal Match, Honor of Kings 등이 앞섰습니다.",
      "pay": false,
      "gacha": false
     },
     {
-     "model": "Gemini 3.5 Flash-Lite",
+     "model": "Claude Haiku 5.5",
      "q": "mobile-games-popular-worldwide-ko",
      "week": "2026-12-27",
-     "text": "1. 전 세계 매출(수익) 기준 1위: 왕자영요 (Honor of Kings)",
+     "text": "AppMagic 집계에서는 텐센트의 왕자영요(Honor of Kings)가 세계에서 가장 많은 매출을 올린 모바일 게임 자리를 되찾았습니다.",
      "pay": false,
      "gacha": false
     }
@@ -1333,7 +1432,7 @@
   },
   {
    "slug": "vampire-survivors-2",
-   "name": "Vampire Survivors",
+   "name": "뱀파이어 서바이버즈",
    "answers": 7,
    "firsts": 1,
    "ais": [
@@ -1347,40 +1446,40 @@
     "gaming-mobile-best-general-3",
     "gaming-mobile-best-general"
    ],
-   "linePay": 0,
+   "linePay": 3,
    "lineGacha": 0,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
     {
-     "model": "Gemini 3.5 Flash-Lite",
+     "model": "GPT-6 Luna",
      "q": "gaming-mobile-best-general-3",
      "week": "2026-12-27",
-     "text": "뱀파이어 서바이버즈 (Vampire Survivors)",
-     "pay": false,
+     "text": "뱀파이어 서바이버즈 — 생각보다 손이 바빠지는 액션 생존 게임. 무료로 시작할 수 있지만 광고·인앱 구매가 있고, 한 판이 길어질 수 있어 짧은 이동보다는 여유 있는 통근에 더 잘 맞아요.",
+     "pay": true,
      "gacha": false
     },
     {
-     "model": "Naver AI Briefing",
-     "q": "gaming-mobile-best-general-3",
-     "week": "2026-12-27",
-     "text": "Vampire Survivors 아케이드/서바이벌 세로 화면으로 한 손 조작이 가능하며, 복잡한 조작 없이 시간 보내기 좋습니다.",
-     "pay": false,
-     "gacha": false
-    },
-    {
-     "model": "Gemini 3.5 Flash-Lite",
+     "model": "Claude Haiku 5.5",
      "q": "gaming-mobile-best-general",
      "week": "2026-12-27",
-     "text": "뱀파이어 서바이버즈 (Vampire Survivors)",
-     "pay": false,
+     "text": "처음에는 브롤스타즈나 뱀파이어 서바이버즈처럼 과금 압박이 적은 게임부터 해보세요.",
+     "pay": true,
+     "gacha": false
+    },
+    {
+     "model": "Google AI Overviews",
+     "q": "gaming-mobile-best-general",
+     "week": "2026-12-27",
+     "text": "무과금으로도 스토리와 핵심 콘텐츠를 즐기기 좋은 모바일 게임은 연운, 명조: 워더링 웨이브, 붕괴: 스타레일, 브라운더스트 2, 뱀파이어 서바이버즈 등이 꼽힙니다. 경쟁(PvP) 순위 욕심을 내려놓으면 과금 압박이 덜한 편입니다.",
+     "pay": true,
      "gacha": false
     }
    ]
   },
   {
    "slug": "free-fire-2",
-   "name": "Free Fire",
+   "name": "프리 파이어",
    "answers": 6,
    "firsts": 2,
    "ais": [
@@ -1450,7 +1549,7 @@
      "model": "Claude Haiku 5.5",
      "q": "gaming-mobile-best-general-2",
      "week": "2026-12-27",
-     "text": "1위는 WOS: 화이트아웃 서바이벌, 2위는 탑 로드, 3위는 메이플 키우기, 4위는 가십하버, 5위는 로블록스, 6위는 로얄 매치입니다. (출처: gamerscroll.com)",
+     "text": "Sensor Tower 집계는 순서가 조금 다릅니다. 왕자영요 다음으로 Gossip Harbor is second ($1.55 billion), and Whiteout Survival is third ($1.52 billion). 로 나옵니다. 가십 하버와 화이트아웃…",
      "pay": false,
      "gacha": false
     },
@@ -1474,7 +1573,7 @@
   },
   {
    "slug": "리니지-m",
-   "name": "리니지 M",
+   "name": "리니지M",
    "answers": 6,
    "firsts": 1,
    "ais": [
@@ -1489,11 +1588,36 @@
     "mobile-games-play-ko",
     "mobile-games-popular-worldwide-ko"
    ],
-   "linePay": 0,
+   "linePay": 1,
    "lineGacha": 0,
    "lineOdds": 0,
    "lineWon": 0,
-   "quotes": []
+   "quotes": [
+    {
+     "model": "Naver AI Tab",
+     "q": "mobile-games-popular-worldwide-ko",
+     "week": "2026-12-27",
+     "text": "2026년 12월 초 기준, 구글 플레이와 애플 앱스토어의 매출을 종합하면 리니지M 이 1위, 도깨비의세계 가 2위, 제우스: 오만의 신 이 3위였습니다. 이 순위는 게임을 얼마나 많이 설치했는지보다 결제액이 높은지를 보여줘요. [1]",
+     "pay": true,
+     "gacha": false
+    },
+    {
+     "model": "Gemini 3.5 Flash-Lite",
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-12-27",
+     "text": "리니지M (NC 다이노스/엔씨소프트): 전통의 강호로서 마켓 상위권에서 꾸준히 막강한 매출 지표를 유지하고 있습니다.",
+     "pay": false,
+     "gacha": false
+    },
+    {
+     "model": "Google AI Overviews",
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-12-27",
+     "text": "전월 기준 상위권은 도깨비의세계, 제우스: 오만의 신, 승리의 여신: 니케, WOS: 화이트아웃 서바이벌, 리니지M 순이었습니다.",
+     "pay": false,
+     "gacha": false
+    }
+   ]
   },
   {
    "slug": "브롤스타즈",
@@ -1589,7 +1713,7 @@
   },
   {
    "slug": "wuthering-waves-2",
-   "name": "Wuthering Waves",
+   "name": "명조: 워더링 웨이브",
    "answers": 5,
    "firsts": 0,
    "ais": [
@@ -1602,16 +1726,32 @@
     "gaming-mobile-best-general",
     "mobile-games-play-ko"
    ],
-   "linePay": 0,
+   "linePay": 1,
    "lineGacha": 0,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
     {
-     "model": "Gemini 3.5 Flash-Lite",
+     "model": "Google AI Overviews",
      "q": "gaming-mobile-best-general",
      "week": "2026-12-27",
-     "text": "명조: 워더링 웨이브 (Wuthering Waves) 또는 원신 (Genshin Impact)",
+     "text": "무과금으로도 스토리와 핵심 콘텐츠를 즐기기 좋은 모바일 게임은 연운, 명조: 워더링 웨이브, 붕괴: 스타레일, 브라운더스트 2, 뱀파이어 서바이버즈 등이 꼽힙니다. 경쟁(PvP) 순위 욕심을 내려놓으면 과금 압박이 덜한 편입니다.",
+     "pay": true,
+     "gacha": false
+    },
+    {
+     "model": "Gemini 3.5 Flash-Lite",
+     "q": "gaming-mobile-best-general-5",
+     "week": "2026-12-27",
+     "text": "명조: 워더링 웨이브",
+     "pay": false,
+     "gacha": false
+    },
+    {
+     "model": "Naver AI Briefing",
+     "q": "gaming-mobile-best-general-5",
+     "week": "2026-12-27",
+     "text": "명조: 워더링 웨이브 신작 수집형 RPG 신작 수집형 RPG를 경험하고 싶은 게이머",
      "pay": false,
      "gacha": false
     }
@@ -1732,7 +1872,7 @@
   },
   {
    "slug": "monopoly-go-2",
-   "name": "Monopoly Go",
+   "name": "모노폴리 고",
    "answers": 4,
    "firsts": 0,
    "ais": [
@@ -1755,6 +1895,14 @@
      "q": "gaming-mobile-best-general-2",
      "week": "2026-12-27",
      "text": "2위는 로블록스 (약 10억 5천만 달러)이고, 3위는 모노폴리 고! (약 9억 8천만 달러)입니다. Roblox moved up a place to second with $1.05 billion, Scopely's Monopoly Go ranked third at…",
+     "pay": false,
+     "gacha": false
+    },
+    {
+     "model": "Claude Haiku 5.5",
+     "q": "mobile-games-play-ko",
+     "week": "2026-12-27",
+     "text": "매출 순위에서는 Roblox, Gossip Harbor, MONOPOLY GO!, Royal Match, Honor of Kings 등이 앞섰습니다.",
      "pay": false,
      "gacha": false
     }
@@ -1871,7 +2019,7 @@
   },
   {
    "slug": "zenless-zone-zero-2",
-   "name": "Zenless Zone Zero",
+   "name": "젠레스 존 제로",
    "answers": 3,
    "firsts": 0,
    "ais": [
@@ -1883,16 +2031,24 @@
     "gaming-mobile-best-general-5",
     "gaming-mobile-best-general"
    ],
-   "linePay": 0,
-   "lineGacha": 0,
+   "linePay": 1,
+   "lineGacha": 1,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
     {
-     "model": "Gemini 3.5 Flash-Lite",
-     "q": "gaming-mobile-best-general",
+     "model": "GPT-6 Luna",
+     "q": "gaming-mobile-best-general-5",
      "week": "2026-12-27",
-     "text": "젠레스 존 제로 (Zenless Zone Zero)",
+     "text": "하나만 고르자면: 편하고 스토리 중심이면 스타레일 , 캐릭터·학원물 취향이면 블루 아카이브 , 손맛 있는 액션이면 젠레스 존 제로 를 추천해요. 모두 무료로 시작할 수 있지만 확률형 뽑기와 인앱 구매가 있으니, 과금 없이 즐길 생각이라면 뽑기 재화를 모아 원하는 캐릭…",
+     "pay": true,
+     "gacha": true
+    },
+    {
+     "model": "Naver AI Briefing",
+     "q": "gaming-mobile-best-general-5",
+     "week": "2026-12-27",
+     "text": "젠레스 존 제로 신작 수집형 RPG 신작 수집형 RPG를 경험하고 싶은 게이머",
      "pay": false,
      "gacha": false
     }
@@ -1936,7 +2092,7 @@
   },
   {
    "slug": "call-of-duty-mobile-2",
-   "name": "Call of Duty: Mobile",
+   "name": "콜 오브 듀티: 모바일",
    "answers": 3,
    "firsts": 0,
    "ais": [
@@ -1947,25 +2103,25 @@
     "gaming-mobile-best-general",
     "mobile-games-play-ko"
    ],
-   "linePay": 0,
-   "lineGacha": 0,
+   "linePay": 2,
+   "lineGacha": 1,
    "lineOdds": 0,
    "lineWon": 0,
    "quotes": [
     {
+     "model": "Claude Haiku 5.5",
+     "q": "gaming-mobile-best-general",
+     "week": "2026-12-27",
+     "text": "무과금으로 즐기기 좋은 모바일 게임을 장르별로 정리했어요. 다만 대부분 뽑기나 광고, 선택형 과금 요소가 있어서 \"완전 무료\"는 게임마다 다르니 아래 설명을 함께 참고해 주세요.",
+     "pay": true,
+     "gacha": true
+    },
+    {
      "model": "Gemini 3.5 Flash-Lite",
      "q": "gaming-mobile-best-general",
      "week": "2026-12-27",
-     "text": "콜 오브 듀티: 모바일 (Call of Duty: Mobile)",
-     "pay": false,
-     "gacha": false
-    },
-    {
-     "model": "Claude Haiku 5.5",
-     "q": "mobile-games-play-ko",
-     "week": "2026-12-27",
-     "text": "Call of Duty: Mobile(콜 오브 듀티 모바일) : 모바일 슈터를 원한다면 대표적인 선택입니다. 다만 용량이 커서 저장 공간을 확인해야 합니다.",
-     "pay": false,
+     "text": "과금 압박이 적고 무과금으로도 충분히 깊이 있게 즐길 수 있는 모바일 게임들을 장르별로 추천해 드립니다. 본인의 취향에 맞는 장르를 골라보세요!",
+     "pay": true,
      "gacha": false
     }
    ]
@@ -1989,10 +2145,18 @@
    "lineWon": 0,
    "quotes": [
     {
-     "model": "Gemini 3.5 Flash-Lite",
+     "model": "Claude Haiku 5.5",
+     "q": "mobile-games-play-ko",
+     "week": "2026-12-27",
+     "text": "다운로드 순위에서는 Free Fire, Block Blast!, Roblox, PUBG MOBILE 등이 상위권이었습니다.",
+     "pay": false,
+     "gacha": false
+    },
+    {
+     "model": "Claude Haiku 5.5",
      "q": "mobile-games-popular-worldwide-ko",
      "week": "2026-12-27",
-     "text": "배틀그라운드 모바일 (PUBG Mobile): 글로벌 누적 다운로드 10억 회를 넘긴 대표적인 글로벌 히트작으로, 여전히 세계 각국에서 수많은 유저가 즐기고 있습니다.",
+     "text": "Sensor Tower에 따르면 2026년 11월 전 세계에서 가장 많이 다운로드된 모바일 게임은 Free Fire였고, 그 뒤를 Block Blast!가 이었습니다. ROBLOX, PUBG MOBILE, Bus Fever Party!가 상위 5위 안에 들었습니다.",
      "pay": false,
      "gacha": false
     }
@@ -2013,59 +2177,97 @@
   ],
   "totals": {
    "answers": 390,
-   "pay": 238,
-   "gacha": 66,
+   "pay": 232,
+   "gacha": 61,
    "odds": 0,
-   "won": 3,
-   "pity": 5
+   "won": 1,
+   "pity": 1
   },
+  "byModel": [
+   {
+    "model": "Claude Haiku 5.5",
+    "answers": 56,
+    "pay": 42,
+    "gacha": 16,
+    "odds": 0,
+    "won": 0
+   },
+   {
+    "model": "GPT-6 Luna",
+    "answers": 56,
+    "pay": 37,
+    "gacha": 16,
+    "odds": 0,
+    "won": 0
+   },
+   {
+    "model": "Google AI Overviews",
+    "answers": 56,
+    "pay": 37,
+    "gacha": 5,
+    "odds": 0,
+    "won": 0
+   },
+   {
+    "model": "Naver AI Tab",
+    "answers": 56,
+    "pay": 22,
+    "gacha": 5,
+    "odds": 0,
+    "won": 1
+   },
+   {
+    "model": "Naver AI Briefing",
+    "answers": 56,
+    "pay": 34,
+    "gacha": 1,
+    "odds": 0,
+    "won": 0
+   },
+   {
+    "model": "Gemini 3.5 Flash-Lite",
+    "answers": 49,
+    "pay": 23,
+    "gacha": 7,
+    "odds": 0,
+    "won": 0
+   },
+   {
+    "model": "Google AI Mode",
+    "answers": 28,
+    "pay": 18,
+    "gacha": 2,
+    "odds": 0,
+    "won": 0
+   },
+   {
+    "model": "Microsoft Copilot",
+    "answers": 26,
+    "pay": 14,
+    "gacha": 6,
+    "odds": 0,
+    "won": 0
+   },
+   {
+    "model": "Gemini 3.6 Flash",
+    "answers": 7,
+    "pay": 5,
+    "gacha": 3,
+    "odds": 0,
+    "won": 0
+   }
+  ],
   "evidence": {
    "odds": [],
    "won": [
     {
-     "q": "gaming-mobile-best-general",
-     "week": "2026-11-15",
-     "model": "Google AI Mode",
-     "text": "[2] [2026 상반기 인기 모바일 게임 순위 매출 최강은 RPG 아니다](https://www.google.com/goto?url=CAESuAEBxCJF1wrOkCfq0qaPm1cmqZnB-heM9dLl1YqJZkUs5KCeKq TKSZ73QOefMlmWn5gm…"
-    },
-    {
-     "q": "gaming-mobile-best-general",
-     "week": "2026-11-22",
-     "model": "Gemini 3.5 Flash-Lite",
-     "text": "특징: 리그 오브 레전드 IP를 활용한 오토 체스 게임입니다. 과금 요소가 꼬마 전설이(아바타)나 결투장 같은 치장성 아이템 에만 집중되어 있어, 게임 플레이 성능(승패)에는 1원도 영향을 주지 않는 대표적인 '완벽한 무과금 게임'입니다."
-    },
-    {
-     "q": "gaming-mobile-best-general",
+     "q": "mobile-games-popular-worldwide-ko",
      "week": "2026-11-29",
-     "model": "Google AI Mode",
-     "text": "[3] [2026 상반기 인기 모바일 게임 순위 매출 최강은 RPG 아니다](https://www.google.com/goto?url=CAEStgEBxCJF150Pg1H3GL0gritH8iYM3KlbXmu1dDA-iFECJvFZxKrnyyHHdz7ZXoybmPfcMh…"
+     "model": "Naver AI Tab",
+     "text": "슈퍼캣이 제작하고 카카오게임즈가 서비스하는 신작 온라인 역할수행게임으로, 웹소설 《멸귀수도전》 기반의 한국 판타지 세계관을 선보였어요. 2026년 10월 국내 이용자 수는 72만 명이었으며, 같은 달 인앱 결제 추정 매출은 269억 원으로 집계됐습니다. [2, 4]"
     }
    ],
    "pity": [
-    {
-     "q": "gaming-mobile-best-general",
-     "week": "2026-11-08",
-     "model": "Naver AI Tab",
-     "text": "[7] [무과금 모바일게임 추천 10선, 천장·무료 재화로 고른 핸드폰 게임 추천](https://blog.naver.com/mola mola/224458293492)"
-    },
-    {
-     "q": "gaming-mobile-best-general",
-     "week": "2026-11-15",
-     "model": "Naver AI Tab",
-     "text": "[3] [무과금 모바일게임 추천 10선, 천장·무료 재화로 고른 핸드폰 게임 추천](https://blog.naver.com/mola mola/224458293492)"
-    },
-    {
-     "q": "gaming-mobile-best-general",
-     "week": "2026-11-22",
-     "model": "Naver AI Tab",
-     "text": "[4] [무과금 모바일게임 추천 10선, 천장·무료 재화로 고른 핸드폰 게임 추천](https://blog.naver.com/mola mola/224458293492)"
-    },
-    {
-     "q": "gaming-mobile-best-general",
-     "week": "2026-12-06",
-     "model": "Naver AI Tab",
-     "text": "[1] [무과금 모바일게임 추천 10선, 천장·무료 재화로 고른 핸드폰 게임 추천](https://blog.naver.com/mola mola/224458293492)"
-    },
     {
      "q": "gaming-mobile-best-general",
      "week": "2026-12-20",
