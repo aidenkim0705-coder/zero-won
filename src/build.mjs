@@ -252,7 +252,7 @@ ${home ? foundSection() + listSection(12) : `<section><h2>${esc(josa(g.name, '�
   const data = { slug: g.slug, url: abs(path), rule, sampleN: state.n, ask: askOf(g), saidLine: said, shareFact: `AI 답 ${g.answers}편 중 확률을 숫자로 말한 답은 ${g.lineOdds || 0}편(${WL}, 출처: GenRank.com).` };
   page({ path, title, desc, og: home ? 'home' : 'g-' + g.slug, body, data,
     head: home ? '지르기 전에, 천장까지 0원으로 먼저 돌려 봄' : `${g.name}, 지르기 전에 0원으로 먼저`,
-    sub: home ? `AI 답 ${D.totals.answers}편 중 확률을 숫자로 말한 답 ${D.totals.odds}편` : `AI ${aiCount(g)}곳 추천 · 픽업까지 평균 ${Math.round(dist.mean)}번, 약 ${won(Math.round(dist.mean * per / 1000) * 1000)}원어치`,
+    sub: home ? (D.allWeeks && D.allWeeks.weeks.length > 1 ? `${D.allWeeks.weeks.length}주 치 AI 답 ${D.allWeeks.totals.answers}편 중 확률을 숫자로 말한 답 ${D.allWeeks.totals.odds}편` : `AI 답 ${D.totals.answers}편 중 확률을 숫자로 말한 답 ${D.totals.odds}편`) : `AI ${aiCount(g)}곳 추천 · 픽업까지 평균 ${Math.round(dist.mean)}번, 약 ${won(Math.round(dist.mean * per / 1000) * 1000)}원어치`,
     jsonld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: NAME, url: abs(path), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ko', description: desc, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, isBasedOn: grE(g.slug) } });
 }
 
