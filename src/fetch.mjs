@@ -40,7 +40,7 @@ async function get(path, tries = 4) {
 }
 
 async function main() {
-  if (!KEY) { console.log('GENRANK_API_KEY가 없어 받지 않음. 저장해 둔 자료로 만듦.'); return; }
+  if (!KEY || !KEY.startsWith('grk_')) { console.log('GENRANK_API_KEY가 없거나 키 모양이 아니어서 받지 않음. 저장해 둔 자료로 만듦.'); return; }
   const runs = await get(`/runs?language=ko&weeks=${Math.min(26, WEEKS + 2)}`);
   const weeks = [...new Set((runs.runs || []).filter((r) => r.status === 'completed' && r.scope !== 'regional').map((r) => r.week_start))].sort().reverse().slice(0, WEEKS);
   if (!weeks.length) throw new Error('끝난 측정 주가 없음');
