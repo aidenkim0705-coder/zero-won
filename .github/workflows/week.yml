@@ -60,7 +60,7 @@ jobs:
         run: npm test
       - name: 센 결과를 저장소에 남기기
         run: |
-          if ! git diff --quiet data/derived.json; then
+          if ! git diff --quiet data/derived.json README.md; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/derived.json docs/measure.json README.md

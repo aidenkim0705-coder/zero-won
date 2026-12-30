@@ -119,6 +119,15 @@ await browser.close();
 server.close();
 
 writeFileSync(join(ROOT, 'docs/measure.json'), JSON.stringify({ at: new Date().toISOString().slice(0, 10), widths: rows, flow, fails }, null, 1));
+// README의 잰 값 표도 이번에 잰 값으로 다시 씀
+const readme = join(ROOT, 'README.md');
+if (existsSync(readme)) {
+  const table = ['| 폭 | 가로 넘침 | 가장 작은 누르는 곳 | 가장 작은 글자 | 뽑기 단추 아래 끝 / 화면 높이 |', '|---|---|---|---|---|',
+    ...rows.map((r) => { const [end, h] = r['뽑기 단추 아래 끝'].match(/\d+/g).map(Number); return `| ${r['폭']} | ${r['가로 넘침']} | ${r['가장 작은 누르는 곳']} | ${r['가장 작은 글자']} | ${end} / ${h}${end > h ? ' (한 번 밀어야 보임)' : ''} |`; })].join('\n');
+  const text = readFileSync(readme, 'utf8');
+  const next = text.replace(/(<!-- gen:measure -->)[\s\S]*?(<!-- \/gen:measure -->)/, (_, a, b) => `${a}\n${table}\n${b}`);
+  if (next !== text) writeFileSync(readme, next);
+}
 console.table(rows);
 console.table(flow);
 if (fails.length) { console.error('고칠 것:\n- ' + fails.join('\n- ')); process.exit(1); }
