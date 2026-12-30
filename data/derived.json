@@ -21,7 +21,8 @@
   "gacha": 6,
   "odds": 0,
   "won": 0,
-  "pity": 0
+  "pity": 0,
+  "revenue": 0
  },
  "byModel": [
   {
@@ -30,7 +31,8 @@
    "pay": 5,
    "gacha": 2,
    "odds": 0,
-   "won": 0
+   "won": 0,
+   "revenue": 0
   },
   {
    "model": "Gemini 3.5 Flash-Lite",
@@ -38,7 +40,8 @@
    "pay": 3,
    "gacha": 1,
    "odds": 0,
-   "won": 0
+   "won": 0,
+   "revenue": 0
   },
   {
    "model": "GPT-6 Luna",
@@ -46,7 +49,8 @@
    "pay": 4,
    "gacha": 1,
    "odds": 0,
-   "won": 0
+   "won": 0,
+   "revenue": 0
   },
   {
    "model": "Google AI Overviews",
@@ -54,7 +58,8 @@
    "pay": 5,
    "gacha": 2,
    "odds": 0,
-   "won": 0
+   "won": 0,
+   "revenue": 0
   },
   {
    "model": "Naver AI Tab",
@@ -62,7 +67,8 @@
    "pay": 3,
    "gacha": 0,
    "odds": 0,
-   "won": 0
+   "won": 0,
+   "revenue": 0
   },
   {
    "model": "Naver AI Briefing",
@@ -70,13 +76,15 @@
    "pay": 5,
    "gacha": 0,
    "odds": 0,
-   "won": 0
+   "won": 0,
+   "revenue": 0
   }
  ],
  "evidence": {
   "odds": [],
   "won": [],
-  "pity": []
+  "pity": [],
+  "revenue": []
  },
  "questions": [
   {
@@ -2181,7 +2189,8 @@
    "gacha": 61,
    "odds": 0,
    "won": 1,
-   "pity": 1
+   "pity": 1,
+   "revenue": 20
   },
   "byModel": [
    {
@@ -2190,7 +2199,8 @@
     "pay": 42,
     "gacha": 16,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 4
    },
    {
     "model": "GPT-6 Luna",
@@ -2198,7 +2208,8 @@
     "pay": 37,
     "gacha": 16,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 0
    },
    {
     "model": "Google AI Overviews",
@@ -2206,7 +2217,8 @@
     "pay": 37,
     "gacha": 5,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 2
    },
    {
     "model": "Naver AI Tab",
@@ -2214,7 +2226,8 @@
     "pay": 22,
     "gacha": 5,
     "odds": 0,
-    "won": 1
+    "won": 1,
+    "revenue": 6
    },
    {
     "model": "Naver AI Briefing",
@@ -2222,7 +2235,8 @@
     "pay": 34,
     "gacha": 1,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 3
    },
    {
     "model": "Gemini 3.5 Flash-Lite",
@@ -2230,7 +2244,8 @@
     "pay": 23,
     "gacha": 7,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 1
    },
    {
     "model": "Google AI Mode",
@@ -2238,7 +2253,8 @@
     "pay": 18,
     "gacha": 2,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 1
    },
    {
     "model": "Microsoft Copilot",
@@ -2246,7 +2262,8 @@
     "pay": 14,
     "gacha": 6,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 3
    },
    {
     "model": "Gemini 3.6 Flash",
@@ -2254,7 +2271,8 @@
     "pay": 5,
     "gacha": 3,
     "odds": 0,
-    "won": 0
+    "won": 0,
+    "revenue": 0
    }
   ],
   "evidence": {
@@ -2264,7 +2282,7 @@
      "q": "mobile-games-popular-worldwide-ko",
      "week": "2026-11-29",
      "model": "Naver AI Tab",
-     "text": "슈퍼캣이 제작하고 카카오게임즈가 서비스하는 신작 온라인 역할수행게임으로, 웹소설 《멸귀수도전》 기반의 한국 판타지 세계관을 선보였어요. 2026년 10월 국내 이용자 수는 72만 명이었으며, 같은 달 인앱 결제 추정 매출은 269억 원으로 집계됐습니다. [2, 4]"
+     "text": "국내 월간 인앱 결제 제우스: 오만의 신 374억 원 전략·역할수행"
     }
    ],
    "pity": [
@@ -2273,6 +2291,38 @@
      "week": "2026-12-20",
      "model": "Google AI Overviews",
      "text": "재화는 '복각·천장' 기준으로만 쓰기 : 초반 충동 뽑기보다 핵심 서포터나 범용 캐릭터에 재화를 몰아주는 편이 안전합니다."
+    }
+   ],
+   "revenue": [
+    {
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-11-08",
+     "model": "Claude Haiku 5.5",
+     "text": "Royal Match는 올해 거의 매달 1억 달러 이상을 벌어들이며 꾸준한 실적을 보였습니다."
+    },
+    {
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-11-08",
+     "model": "Naver AI Tab",
+     "text": "2026년 11월 1주차 국내 구글플레이 매출 순위는 1위 승리의 여신: 니케, 2위 도깨비의세계, 3위 리니지M, 4위 제우스: 오만의 신, 5위 WOS: 화이트아웃 서바이벌 입니다. 10월 월간 매출은 제우스: 오만의 신이 374억 원으로 1위였어요. [1, 2,…"
+    },
+    {
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-11-15",
+     "model": "Google AI Mode",
+     "text": "제우스 \\(제우스: 오만의 신\\) — 1위 유지 \\(추정 매출 약 374억 원대\\)"
+    },
+    {
+     "q": "mobile-games-popular-worldwide-ko",
+     "week": "2026-11-15",
+     "model": "Gemini 3.5 Flash-Lite",
+     "text": "단일 시장(중국)의 비중이 매우 큼에도 불구하고 연간 조 단위(약 15억~16억 달러 이상)의 엄청난 인앱 결제 수익을 올리며 글로벌 수익 순위 최정상을 지키고 있습니다."
+    },
+    {
+     "q": "mobile-games-popular-worldwide-ko",
+     "week": "2026-11-15",
+     "model": "Naver AI Tab",
+     "text": "매출 1위 제우스: 오만의 신 2026년 10월, 구글 플레이·애플 앱스토어·원스토어 합산 374억 원"
     }
    ]
   },
