@@ -7,12 +7,14 @@ export const GACHA = /뽑기|가챠|확률형|픽업|천장|랜덤 ?박스/;
 // 확률을 숫자로 말했는가: "확률 0.6%", "2% 확률" 같은 문장
 export const ODDS = /확률[^\n.]{0,40}\d+(\.\d+)?\s?%|\d+(\.\d+)?\s?%[^\n.]{0,24}확률/;
 // 돈을 숫자로 말했는가: 과금·뽑기 문장 안의 "3만 원", "119,000원".
-// "1원도 안 든다" 같은 말버릇은 금액이 아니라서, 세 자리 이상이거나 천·만·억·조가 붙은 것만 셈
-export const WON = /(\d[\d,]{2,}|\d+(\.\d+)?\s?[천만억조])\s?원/;
+// "1원도 안 든다" 같은 말버릇은 금액이 아니라서, 세 자리 이상이거나 천·만이 붙은 것만 셈. 억·조 단위는 한 사람이 낼 돈이 아니라서 아래 '번 돈'으로 셈
+export const WON = /(\d[\d,]{2,}|\d+(\.\d+)?\s?(?:[십백천]?만|천))\s?원/;
 
 // 그 금액이 내가 낼 돈이 아니라 게임이 번 돈 이야기인가: "추정 매출은 269억 원", "10억 달러를 벌어들임"
 export const REVENUE = /매출|수익|벌어들/;
-export const MONEY = /(\d[\d,]{2,}|\d+(\.\d+)?\s?[천만억조])\s?(원|달러)/;
+export const MONEY = /(\d[\d,]{2,}|\d+(\.\d+)?\s?(?:[십백천]?만|천|[십백천]?억|조))\s?(원|달러)/;
+export const BIG = /\d\s?[십백천]?[억조]\s?(원|달러)/;
+export const isRevenue = (l) => (MONEY.test(l) && REVENUE.test(l)) || BIG.test(l);
 
 export function lines(text) {
   return String(text || '')
@@ -21,6 +23,7 @@ export function lines(text) {
       .replace(/\(\[[^\]]*\]\([^)]*\)\)/g, '') // ([출처](주소)) 꼴 각주는 지움
       .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // [글](주소)는 글만 남김
       .replace(/https?:\/\/\S+/g, '') // 맨 주소
+      .replace(/\\([()\[\].!#*_~-])/g, '$1') // \( 처럼 붙어 온 역슬래시
       .replace(/[*#>`_|]/g, ' ').replace(/\s+/g, ' ').replace(/^[-•·]\s*/, '').trim())
     // "[2] 기사 제목"처럼 답 끝에 붙는 출처 목록 줄은 AI가 한 말이 아니라서 세지 않음
     .filter((s) => s.length > 3 && !/^\[\d+\]/.test(s));
@@ -61,8 +64,8 @@ export function analyze(questions, { minAnswers = 1, quoteLen = 150, names = {} 
       const gacha = GACHA.test(body);
       const oddsLine = L.find((l) => ODDS.test(l));
       // 내가 낼 돈: 결제·뽑기 문장 안의 금액. 매출 이야기는 따로 셈
-      const wonLine = L.find((l) => WON.test(l) && (PAY.test(l) || GACHA.test(l)) && !REVENUE.test(l));
-      const revLine = L.find((l) => MONEY.test(l) && REVENUE.test(l));
+      const wonLine = L.find((l) => WON.test(l) && (PAY.test(l) || GACHA.test(l)) && !isRevenue(l));
+      const revLine = L.find(isRevenue);
       const pityLine = L.find((l) => /천장/.test(l));
       totals.answers++; row.answers++;
       const bm = byModel.get(a.model) || { model: a.model, answers: 0, pay: 0, gacha: 0, odds: 0, won: 0, revenue: 0 };
@@ -95,7 +98,7 @@ export function analyze(questions, { minAnswers = 1, quoteLen = 150, names = {} 
           if (p) g.linePay++;
           if (ga) g.lineGacha++;
           if (ODDS.test(best)) g.lineOdds++;
-          if (WON.test(best) && (p || ga) && !REVENUE.test(best)) g.lineWon++;
+          if (WON.test(best) && (p || ga) && !isRevenue(best)) g.lineWon++;
           g.quotes.push({ model: a.model, q: q.slug, week: q.week, text: cut(best, quoteLen), pay: p, gacha: ga });
         }
       }
