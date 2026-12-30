@@ -12,15 +12,17 @@ if (!weeks.length) { console.log('data/raw에 받은 주가 없음. data/derived
 const load = (week) => readdirSync(join(RAW, week)).filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(join(RAW, week, f), 'utf8'))).filter((r) => !r._missing && r.question?.text).map(fromApi);
 const latestWeek = weeks[weeks.length - 1];
+// 이름 맞추기 표: API가 영어 이름으로 준 게임의 한국어 이름과 답 안의 다른 표기
+const names = existsSync(join(ROOT, 'data/names.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/names.json'), 'utf8')).games : {};
 // 게임 페이지는 그 주 답 3편 이상에 나온 게임만 만듦(한두 번 스친 이름은 세기만 함)
-const latest = analyze(load(latestWeek), { minAnswers: 3 });
-const all = analyze(weeks.flatMap(load));
+const latest = analyze(load(latestWeek), { minAnswers: 3, names });
+const all = analyze(weeks.flatMap(load), { names });
 const cat = existsSync(join(RAW, '_category.json')) ? JSON.parse(readFileSync(join(RAW, '_category.json'), 'utf8')) : { key: 'content-gaming-mobile', name: '모바일 게임' };
 
 writeFileSync(join(ROOT, 'data/derived.json'), JSON.stringify({
   category: { key: cat.key, name: cat.name },
   ...latest,
   // 여러 주를 합쳐 센 값: '세어 보니'의 큰 숫자에 씀
-  allWeeks: { weeks: all.weeks, totals: all.totals, evidence: { odds: all.evidence.odds.slice(0, 5), won: all.evidence.won.slice(0, 5), pity: all.evidence.pity.slice(0, 5) }, questions: all.questions.length },
+  allWeeks: { weeks: all.weeks, totals: all.totals, byModel: all.byModel, evidence: { odds: all.evidence.odds.slice(0, 5), won: all.evidence.won.slice(0, 5), pity: all.evidence.pity.slice(0, 5) }, questions: all.questions.length },
 }, null, 1));
 console.log(`${latestWeek} 주: 답 ${latest.totals.answers}편, 게임 ${latest.gamesTotal}개. 합쳐서 ${all.weeks.length}주 ${all.totals.answers}편.`);

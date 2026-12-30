@@ -6,14 +6,20 @@ export const PAY = /과금|결제|현질|유료|구매|지갑|패키지/;
 export const GACHA = /뽑기|가챠|확률형|픽업|천장|랜덤 ?박스/;
 // 확률을 숫자로 말했는가: "확률 0.6%", "2% 확률" 같은 문장
 export const ODDS = /확률[^\n.]{0,40}\d+(\.\d+)?\s?%|\d+(\.\d+)?\s?%[^\n.]{0,24}확률/;
-// 돈을 숫자로 말했는가: 과금·뽑기 문장 안의 "3만 원", "119,000원"
-export const WON = /\d[\d,]*\s?(만\s?)?원/;
+// 돈을 숫자로 말했는가: 과금·뽑기 문장 안의 "3만 원", "119,000원".
+// "1원도 안 든다" 같은 말버릇은 금액이 아니라서, 세 자리 이상이거나 천·만·억·조가 붙은 것만 셈
+export const WON = /(\d[\d,]{2,}|\d+(\.\d+)?\s?[천만억조])\s?원/;
 
 export function lines(text) {
   return String(text || '')
     .split(/\n+/)
-    .map((s) => s.replace(/\(\[[^\]]*\]\([^)]*\)\)/g, '').replace(/[*#>`_|]/g, ' ').replace(/\s+/g, ' ').replace(/^[-•·]\s*/, '').trim())
-    .filter((s) => s.length > 3);
+    .map((s) => s
+      .replace(/\(\[[^\]]*\]\([^)]*\)\)/g, '') // ([출처](주소)) 꼴 각주는 지움
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // [글](주소)는 글만 남김
+      .replace(/https?:\/\/\S+/g, '') // 맨 주소
+      .replace(/[*#>`_|]/g, ' ').replace(/\s+/g, ' ').replace(/^[-•·]\s*/, '').trim())
+    // "[2] 기사 제목"처럼 답 끝에 붙는 출처 목록 줄은 AI가 한 말이 아니라서 세지 않음
+    .filter((s) => s.length > 3 && !/^\[\d+\]/.test(s));
 }
 
 // "원신 (Genshin Impact)" → ["원신 (Genshin Impact)", "원신", "Genshin Impact"]
@@ -29,7 +35,9 @@ const weight = (l) => (GACHA.test(l) ? 2 : 0) + (PAY.test(l) ? 1 : 0);
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 
 // questions: [{ slug, text, week, answers: [{ model, provider, text, entities: [{slug,name,rank}] }] }]
-export function analyze(questions, { minAnswers = 1, quoteLen = 150 } = {}) {
+// names: { slug: { name, aliases } }. API가 준 이름이 영어일 때 화면에 쓸 한국어 이름과, 답 안에서 그 게임을 찾을 다른 표기
+export function analyze(questions, { minAnswers = 1, quoteLen = 150, names = {} } = {}) {
+  const byModel = new Map();
   const games = new Map();
   const totals = { answers: 0, pay: 0, gacha: 0, odds: 0, won: 0, pity: 0 };
   const models = new Set();
@@ -44,12 +52,16 @@ export function analyze(questions, { minAnswers = 1, quoteLen = 150 } = {}) {
       if (!a.text) continue;
       models.add(a.model);
       const L = lines(a.text);
-      const pay = PAY.test(a.text);
-      const gacha = GACHA.test(a.text);
+      const body = L.join('\n'); // 출처 목록과 주소를 뺀, AI가 한 말만
+      const pay = PAY.test(body);
+      const gacha = GACHA.test(body);
       const oddsLine = L.find((l) => ODDS.test(l));
       const wonLine = L.find((l) => WON.test(l) && (PAY.test(l) || GACHA.test(l)));
       const pityLine = L.find((l) => /천장/.test(l));
       totals.answers++; row.answers++;
+      const bm = byModel.get(a.model) || { model: a.model, answers: 0, pay: 0, gacha: 0, odds: 0, won: 0 };
+      byModel.set(a.model, bm);
+      bm.answers++; if (pay) bm.pay++; if (gacha) bm.gacha++; if (oddsLine) bm.odds++; if (wonLine) bm.won++;
       if (pay) { totals.pay++; row.pay++; }
       if (gacha) { totals.gacha++; row.gacha++; }
       if (oddsLine) { totals.odds++; row.odds++; evidence.odds.push({ q: q.slug, week: q.week, model: a.model, text: cut(oddsLine, quoteLen) }); }
@@ -63,12 +75,13 @@ export function analyze(questions, { minAnswers = 1, quoteLen = 150 } = {}) {
         if (!e.slug || e.slug === 'null' || seen.has(e.slug)) continue;
         seen.add(e.slug);
         let g = games.get(e.slug);
-        if (!g) { g = { slug: e.slug, name: e.name, answers: 0, firsts: 0, ais: new Set(), questions: new Set(), linePay: 0, lineGacha: 0, lineOdds: 0, lineWon: 0, quotes: [] }; games.set(e.slug, g); }
-        if (e.name.length < g.name.length) g.name = e.name; // 가장 짧은 이름을 대표로
+        const known = names[e.slug];
+        if (!g) { g = { slug: e.slug, name: known?.name || e.name, answers: 0, firsts: 0, ais: new Set(), questions: new Set(), linePay: 0, lineGacha: 0, lineOdds: 0, lineWon: 0, quotes: [] }; games.set(e.slug, g); }
+        if (!known?.name && e.name.length < g.name.length) g.name = e.name; // 정해 둔 이름이 없으면 가장 짧은 이름을 대표로
         g.answers++; g.ais.add(a.model); g.questions.add(q.slug);
         if (e.rank === 1) g.firsts++;
         row.games.set(e.slug, (row.games.get(e.slug) || 0) + 1);
-        const vs = nameVariants(e.name);
+        const vs = [...new Set([...nameVariants(e.name), ...(known?.name ? nameVariants(known.name) : []), ...(known?.aliases || [])])];
         const best = L.filter((l) => vs.some((v) => l.includes(v))).sort((x, y) => weight(y) - weight(x))[0];
         if (best) {
           const p = PAY.test(best), ga = GACHA.test(best);
@@ -98,6 +111,7 @@ export function analyze(questions, { minAnswers = 1, quoteLen = 150 } = {}) {
     week: [...weeks].sort().pop(),
     models: [...models],
     totals,
+    byModel: [...byModel.values()].sort((x, y) => y.answers - x.answers),
     evidence,
     questions: qOut,
     games: gOut,
