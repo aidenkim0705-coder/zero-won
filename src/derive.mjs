@@ -12,7 +12,8 @@ if (!weeks.length) { console.log('data/raw에 받은 주가 없음. data/derived
 const load = (week) => readdirSync(join(RAW, week)).filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(join(RAW, week, f), 'utf8'))).filter((r) => !r._missing && r.question?.text).map(fromApi);
 const latestWeek = weeks[weeks.length - 1];
-const latest = analyze(load(latestWeek));
+// 게임 페이지는 그 주 답 3편 이상에 나온 게임만 만듦(한두 번 스친 이름은 세기만 함)
+const latest = analyze(load(latestWeek), { minAnswers: 3 });
 const all = analyze(weeks.flatMap(load));
 const cat = existsSync(join(RAW, '_category.json')) ? JSON.parse(readFileSync(join(RAW, '_category.json'), 'utf8')) : { key: 'content-gaming-mobile', name: '모바일 게임' };
 

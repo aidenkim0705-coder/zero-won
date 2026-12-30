@@ -161,7 +161,7 @@ function quotesHtml(g, n = 4) {
 }
 
 function gameRows(list) {
-  return `<ol class="rows">` + list.map((g) => { const p = play(g.slug); return `<li><a class="name" href="${gUrl(g.slug)}">${esc(g.name)}</a><span class="max">${p ? '₩' + won(p.max) : '표시 없음'}</span><span class="meta">AI ${aiCount(g)}곳 · 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))}${p ? ` · <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a>` : ''}</span></li>`; }).join('\n') + `</ol>`;
+  return `<ol class="rows">` + list.map((g) => { const p = play(g.slug); return `<li><a class="name" href="${gUrl(g.slug)}">${esc(g.name)}</a><span class="max">${p ? '₩' + won(p.max) : '안 읽음'}</span><span class="meta">AI ${aiCount(g)}곳 · 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))}${p ? ` · <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a>` : ''}</span></li>`; }).join('\n') + `</ol>`;
 }
 
 function ledgerSection() {
@@ -254,6 +254,9 @@ ${home ? foundSection() + listSection(12) : `<section><h2>${esc(josa(g.name, '�
     jsonld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: NAME, url: abs(path), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ko', description: desc, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, isBasedOn: grE(g.slug) } });
 }
 
+// 스토어 표시를 읽어 둔 게임만 세어 말함(새 주에 처음 나온 게임은 아직 읽지 않았을 수 있음)
+const storeLead = (n) => n === D.games.length ? `AI 답 3편 이상에 나온 게임 ${n}개는` : `AI 답 3편 이상에 나온 게임 ${D.games.length}개 가운데 스토어 표시를 읽어 둔 ${n}개는`;
+
 function foundSection() {
   const t = D.totals;
   const maxes = D.games.map((g) => play(g.slug)).filter(Boolean).map((p) => p.max).sort((a, b) => a - b);
@@ -268,7 +271,7 @@ function foundSection() {
 ${D.allWeeks && D.allWeeks.weeks.length > 1 ? (() => { const a = D.allWeeks, e = a.evidence.odds[0] || a.evidence.won[0]; return `<li>${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주 치 답 <b>${a.totals.answers}</b>편으로 넓혀 세면 뽑기를 말한 답 <b>${a.totals.gacha}</b>편, 확률을 숫자로 말한 답 <b>${a.totals.odds}</b>편, 얼마가 드는지 숫자로 말한 답 <b>${a.totals.won}</b>편.${e ? ` 숫자를 말한 답의 한 줄: “${esc(e.text)}” <span class="src">${esc(e.model)}, ${weekLabel(e.week)}</span> ${src(grQ(e.q), 'GenRank.com 원문')}` : ''} ${src(grC(), 'GenRank.com 모바일 게임')}</li>`; })() : ''}
 ${(() => { const sum = MACHINES.reduce((a, m) => a + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0); const n = MACHINES.reduce((a, m) => a + m.answers, 0); const w = MACHINES.reduce((a, m) => a + (m.lineWon || 0), 0); return MACHINES.length > 1 ? `<li>이번 주 AI가 추천한 게임 가운데 확률표를 옮겨 둔 ${MACHINES.length}개(${MACHINES.map((m) => `<a href="${m === HOME ? url() : gUrl(m.slug)}">${esc(RULES[m.slug].title)}</a>`).join(', ')})에서 픽업을 하나씩 뽑으면 평균 합계 <b>${won(sum)}</b>원. 이 게임들을 추천한 답 ${n}편 가운데 금액을 말한 답은 <b>${w}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''; })()}
 ${pity ? `<li>‘천장’이라는 말이 나온 답은 <b>${t.pity}</b>편: “${esc(pity.text)}” 몇 번째가 천장인지는 말하지 않음. <span class="src">${esc(pity.model)}, ${weekLabel(pity.week)}</span> ${src(grQ(pity.q), 'GenRank.com 원문')}</li>` : ''}
-<li>AI 답에 3번 넘게 나온 게임 ${maxes.length}개는 모두 구글 플레이에 인앱 구매가 표시돼 있음. 한 번에 살 수 있는 가장 비싼 항목은 가운데값 <b>₩${won(mid)}</b>, 10만 원이 넘는 게임이 <b>${over}</b>개. 가장 비싼 건 <a href="${gUrl(top.slug)}">${esc(top.name)}</a> ₩${won(play(top.slug).max)}. <span class="src">${md(PLAY.read)}에 읽은 스토어 표시, ${WL} 답</span> ${src(grE(top.slug))}</li>
+<li>${storeLead(maxes.length)} 모두 구글 플레이에 인앱 구매가 표시돼 있음. 한 번에 살 수 있는 가장 비싼 항목은 가운데값 <b>₩${won(mid)}</b>, 10만 원이 넘는 게임이 <b>${over}</b>개. 가장 비싼 건 <a href="${gUrl(top.slug)}">${esc(top.name)}</a> ₩${won(play(top.slug).max)}. <span class="src">${md(PLAY.read)}에 읽은 스토어 표시, ${WL} 답</span> ${src(grE(top.slug))}</li>
 <li>“무과금으로도 할 만한 모바일 게임”을 물은 답 ${Q['gaming-mobile-best-general']?.answers ?? 0}편 가운데 뽑기를 말한 답은 <b>${Q['gaming-mobile-best-general']?.gacha ?? 0}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${Q['gaming-mobile-best-general']?.won ?? 0}</b>편. <span class="src">${WL}</span> ${src(grQ('gaming-mobile-best-general'), 'GenRank.com 원문')} · <a class="src" href="${qUrl('gaming-mobile-best-general')}">이 질문 세어 보기</a></li>
 </ol>
 </section>`;
@@ -403,4 +406,53 @@ writeFileSync(join(OUT, 'manifest.webmanifest'), JSON.stringify({ name: NAME, sh
 writeFileSync(join(OUT, 'icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#c9371f"/><circle cx="32" cy="32" r="18" fill="#fbf8f1" stroke="#1c1b19" stroke-width="3"/><rect x="28" y="16" width="8" height="32" rx="4" fill="#1c1b19"/></svg>`);
 writeFileSync(join(OUT, '404.html'), `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>없는 주소 | ${NAME}</title><style>${CSS}</style><div class="wrap"><header class="top"><a class="brand" href="${url()}">${NAME}</a></header><main><section><h1>없는 주소</h1><p>게임 이름이 바뀌었거나 이번 주 AI 답에서 빠진 게임일 수 있음. <a href="${url()}">첫 화면</a>이나 <a href="${cUrl()}">게임 전체</a>에서 다시 찾기.</p></section></main></div></html>`);
 writeFileSync(join(OUT, 'pages.json'), JSON.stringify(pages, null, 1));
+
+// ---------- README의 숫자 칸 ----------
+// README의 <!-- gen:이름 --> 와 <!-- /gen:이름 --> 사이만 이번 자료로 다시 씀. 자료가 바뀌면 워크플로가 README도 같이 커밋함.
+function readmeGen() {
+  const file = join(ROOT, 'README.md');
+  if (!existsSync(file)) return;
+  const t = D.totals, a = D.allWeeks && D.allWeeks.weeks.length > 1 ? D.allWeeks : null;
+  const col = (k, tail = '') => `| ${t[k]}편${tail} |` + (a ? ` ${a.totals[k]}편 |` : '');
+  const bold = (k) => `| **${t[k]}편** |` + (a ? ` **${a.totals[k]}편** |` : '');
+  const sum = MACHINES.reduce((x, m) => x + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0);
+  const recN = MACHINES.reduce((x, m) => x + m.answers, 0), recWon = MACHINES.reduce((x, m) => x + (m.lineWon || 0), 0);
+  const maxes = D.games.map((g) => play(g.slug)).filter(Boolean).map((p) => p.max).sort((x, y) => x - y);
+  const counts = [
+    `자료: ${D.sample ? `${WL} 공개 답을 옮긴 견본` : `GenRank.com API로 받은 ${WL} 측정`}, 질문 ${D.questions.length}개에 AI ${D.models.length}곳이 한 답 ${t.answers}편.${a ? ` 넓혀 센 기간은 ${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주, 답 ${a.totals.answers}편.` : ''}`,
+    '',
+    `| 세는 것 | 규칙 | ${WL} (답 ${t.answers}편) |` + (a ? ` ${a.weeks.length}주 합계 (답 ${a.totals.answers}편) |` : ''),
+    '|---|---|---|' + (a ? '---|' : ''),
+    `| 과금·결제라는 말 | 과금, 결제, 현질, 유료, 구매, 지갑, 패키지 ("무과금으로 된다"도 포함) ${col('pay')}`,
+    `| 뽑기를 말함 | 뽑기, 가챠, 확률형, 픽업, 천장, 랜덤 박스 ${col('gacha')}`,
+    `| 확률을 숫자로 말함 | "확률"과 "%" 숫자가 한 문장에 ${bold('odds')}`,
+    `| 얼마 드는지 숫자로 말함 | 결제·뽑기 문장 안의 "…원" ${bold('won')}`,
+    `| '천장'이라는 말 | 천장 ${col('pity')}`,
+    '',
+    `찾은 것: ${WL} 답 ${t.answers}편 가운데 뽑기가 있다고 말한 답은 ${t.gacha}편, 확률을 숫자로 말한 답은 ${t.odds}편, 드는 돈을 숫자로 말한 답은 ${t.won}편.` +
+      (MACHINES.length > 1 ? ` 확률표를 옮겨 둔 ${MACHINES.length}개 게임(${MACHINES.map((m) => RULES[m.slug].title).join(', ')})에서 픽업을 하나씩만 뽑아도 평균 합계 ${won(sum)}원인데, 이 게임들을 추천한 답 ${recN}편 가운데 금액을 말한 답은 ${recWon}편.` : '') +
+      (maxes.length ? ` ${storeLead(maxes.length)} 모두 구글 플레이에 인앱 구매가 표시돼 있고, 한 번에 살 수 있는 가장 비싼 항목은 가운데값이 ₩${won(maxes[Math.floor(maxes.length / 2)])}, 10만 원이 넘는 게임이 ${maxes.filter((v) => v >= 100000).length}개.` : '') +
+      ' 이 사이트는 그 빈칸(확률과 금액)을 직접 돌려서 보게 함.',
+  ].join('\n');
+  const home = readFileSync(join(OUT, 'index.html'), 'utf8');
+  const links = (home.match(/href="https:\/\/www\.genrank\.com/g) || []).length;
+  const pagesBlock = [
+    '| 주소 | 내용 | 수 |',
+    '|---|---|---|',
+    '| `/` | 이번 주 AI가 가장 많이 추천한 뽑기 게임의 기계, 영수증, 할 일, 장부, 세어 본 사실 | 1 |',
+    `| \`/g/{게임}/\` | 게임별 기계와 그 게임을 추천한 AI의 말 | ${D.games.length} |`,
+    `| \`/q/{질문}/\` | 질문별로 AI 6곳이 결제·뽑기·확률을 말했는지 | ${D.questions.length} |`,
+    `| \`/c/${D.category.key}/\` | 분야 전체 | 1 |`,
+    '',
+    `${WL} 자료로 모두 ${pages.length}쪽. 첫 화면 HTML에 든 GenRank.com 링크는 ${links}개.`,
+  ].join('\n');
+  const text = readFileSync(file, 'utf8');
+  let next = text;
+  for (const [k, v] of Object.entries({ counts, pages: pagesBlock })) {
+    next = next.replace(new RegExp(`(<!-- gen:${k} -->)[\\s\\S]*?(<!-- /gen:${k} -->)`), (_, open, close) => `${open}\n${v}\n${close}`);
+  }
+  if (next !== text) writeFileSync(file, next);
+}
+readmeGen();
+
 console.log(`pages ${pages.length} (machines ${MACHINES.length}, games ${D.games.length}, questions ${D.questions.length}) → ${OUT}`);
