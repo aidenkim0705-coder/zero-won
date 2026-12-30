@@ -22,7 +22,7 @@
   "odds": 0,
   "won": 0,
   "pity": 0,
-  "revenue": 0
+  "revenue": 1
  },
  "byModel": [
   {
@@ -32,7 +32,7 @@
    "gacha": 2,
    "odds": 0,
    "won": 0,
-   "revenue": 0
+   "revenue": 1
   },
   {
    "model": "Gemini 3.5 Flash-Lite",
@@ -84,7 +84,14 @@
   "odds": [],
   "won": [],
   "pity": [],
-  "revenue": []
+  "revenue": [
+   {
+    "q": "gaming-mobile-best-general-2",
+    "week": "2026-12-27",
+    "model": "Claude Haiku 5.5",
+    "text": "1위는 텐센트의 왕자영요(Honor of Kings) 입니다. 앱스토어와 구글플레이에서 약 12억 달러를 기록했고, 전년 대비 3.9% 늘었습니다. Honor of Kings returned to first place in AppMagic's mobile revenu…"
+   }
+  ]
  },
  "questions": [
   {
@@ -2188,9 +2195,9 @@
    "pay": 232,
    "gacha": 61,
    "odds": 0,
-   "won": 1,
+   "won": 0,
    "pity": 1,
-   "revenue": 20
+   "revenue": 28
   },
   "byModel": [
    {
@@ -2200,7 +2207,7 @@
     "gacha": 16,
     "odds": 0,
     "won": 0,
-    "revenue": 4
+    "revenue": 6
    },
    {
     "model": "GPT-6 Luna",
@@ -2209,7 +2216,7 @@
     "gacha": 16,
     "odds": 0,
     "won": 0,
-    "revenue": 0
+    "revenue": 1
    },
    {
     "model": "Google AI Overviews",
@@ -2226,8 +2233,8 @@
     "pay": 22,
     "gacha": 5,
     "odds": 0,
-    "won": 1,
-    "revenue": 6
+    "won": 0,
+    "revenue": 7
    },
    {
     "model": "Naver AI Briefing",
@@ -2236,7 +2243,7 @@
     "gacha": 1,
     "odds": 0,
     "won": 0,
-    "revenue": 3
+    "revenue": 4
    },
    {
     "model": "Gemini 3.5 Flash-Lite",
@@ -2254,7 +2261,7 @@
     "gacha": 2,
     "odds": 0,
     "won": 0,
-    "revenue": 1
+    "revenue": 3
    },
    {
     "model": "Microsoft Copilot",
@@ -2263,7 +2270,7 @@
     "gacha": 6,
     "odds": 0,
     "won": 0,
-    "revenue": 3
+    "revenue": 4
    },
    {
     "model": "Gemini 3.6 Flash",
@@ -2277,14 +2284,7 @@
   ],
   "evidence": {
    "odds": [],
-   "won": [
-    {
-     "q": "mobile-games-popular-worldwide-ko",
-     "week": "2026-11-29",
-     "model": "Naver AI Tab",
-     "text": "국내 월간 인앱 결제 제우스: 오만의 신 374억 원 전략·역할수행"
-    }
-   ],
+   "won": [],
    "pity": [
     {
      "q": "gaming-mobile-best-general",
@@ -2298,7 +2298,13 @@
      "q": "gaming-mobile-best-general-2",
      "week": "2026-11-08",
      "model": "Claude Haiku 5.5",
-     "text": "Royal Match는 올해 거의 매달 1억 달러 이상을 벌어들이며 꾸준한 실적을 보였습니다."
+     "text": "아너 오브 킹즈(HoK)가 1억 4백만 달러로 1억 달러를 넘긴 유일한 게임이었습니다."
+    },
+    {
+     "q": "gaming-mobile-best-general-2",
+     "week": "2026-11-08",
+     "model": "Google AI Mode",
+     "text": "제우스: 오만의 신 (컴투스) - 약 374억 원"
     },
     {
      "q": "gaming-mobile-best-general-2",
@@ -2307,22 +2313,16 @@
      "text": "2026년 11월 1주차 국내 구글플레이 매출 순위는 1위 승리의 여신: 니케, 2위 도깨비의세계, 3위 리니지M, 4위 제우스: 오만의 신, 5위 WOS: 화이트아웃 서바이벌 입니다. 10월 월간 매출은 제우스: 오만의 신이 374억 원으로 1위였어요. [1, 2,…"
     },
     {
-     "q": "gaming-mobile-best-general-2",
-     "week": "2026-11-15",
-     "model": "Google AI Mode",
-     "text": "제우스 \\(제우스: 오만의 신\\) — 1위 유지 \\(추정 매출 약 374억 원대\\)"
-    },
-    {
      "q": "mobile-games-popular-worldwide-ko",
-     "week": "2026-11-15",
-     "model": "Gemini 3.5 Flash-Lite",
-     "text": "단일 시장(중국)의 비중이 매우 큼에도 불구하고 연간 조 단위(약 15억~16억 달러 이상)의 엄청난 인앱 결제 수익을 올리며 글로벌 수익 순위 최정상을 지키고 있습니다."
-    },
-    {
-     "q": "mobile-games-popular-worldwide-ko",
-     "week": "2026-11-15",
+     "week": "2026-11-08",
      "model": "Naver AI Tab",
-     "text": "매출 1위 제우스: 오만의 신 2026년 10월, 구글 플레이·애플 앱스토어·원스토어 합산 374억 원"
+     "text": "1 제우스: 오만의 신 374억 원 다중접속 역할 수행 게임"
+    },
+    {
+     "q": "mobile-games-popular-worldwide-ko",
+     "week": "2026-11-08",
+     "model": "Naver AI Briefing",
+     "text": "매출 1위 왕자영요 (Honor of Kings) 7월 약 1억 1천만 달러 매출 기록"
     }
    ]
   },
