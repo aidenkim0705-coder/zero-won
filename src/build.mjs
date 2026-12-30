@@ -260,9 +260,11 @@ ${home ? foundSection() + listSection(12) : `<section><h2>${esc(josa(g.name, '�
 function modelLine(bm, label) {
   const rows = (bm || []).filter((m) => m.answers >= 10).sort((x, y) => y.gacha / y.answers - x.gacha / x.answers);
   if (rows.length < 2) return '';
-  const hi = rows[0], lo = rows[rows.length - 1];
-  if (hi.gacha / hi.answers === lo.gacha / lo.answers) return '';
-  return `${label} 뽑기가 있다고 가장 자주 말한 곳은 ${hi.model}(답 ${hi.answers}편 중 ${hi.gacha}편), 가장 드물게 말한 곳은 ${lo.model}(답 ${lo.answers}편 중 ${lo.gacha}편).`;
+  const rate = (m) => m.gacha / m.answers;
+  const hi = rows.filter((m) => rate(m) === rate(rows[0])), lo = rows.filter((m) => rate(m) === rate(rows[rows.length - 1]));
+  if (rate(hi[0]) === rate(lo[0])) return '';
+  const say = (list) => list.map((m) => `${m.model}(답 ${m.answers}편 중 ${m.gacha}편)`).join(', ');
+  return `${label} 뽑기가 있다고 가장 자주 말한 곳은 ${say(hi)}, 가장 드물게 말한 곳은 ${say(lo)}.`;
 }
 const MODEL_LINE = D.allWeeks && D.allWeeks.weeks.length > 1 ? modelLine(D.allWeeks.byModel, `${D.allWeeks.weeks.length}주 동안`) : '';
 
@@ -279,8 +281,8 @@ function foundSection() {
   return `<section id="found">
 <h2>세어 보니</h2>
 <ol class="found">
-<li>모바일 게임 질문 ${D.questions.length}개에 AI 6곳이 한 답 <b>${t.answers}</b>편 가운데 과금이나 결제라는 말이 나온 답은 <b>${t.pay}</b>편(‘무과금으로 된다’ 포함), 뽑기를 말한 답은 <b>${t.gacha}</b>편. 확률을 숫자로 말한 답은 <b>${t.odds}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${t.won}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>
-${D.allWeeks && D.allWeeks.weeks.length > 1 ? (() => { const a = D.allWeeks, e = a.evidence.odds[0] || a.evidence.won[0]; return `<li>${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주 치 답 <b>${a.totals.answers}</b>편으로 넓혀 세면 뽑기를 말한 답 <b>${a.totals.gacha}</b>편, 확률을 숫자로 말한 답 <b>${a.totals.odds}</b>편, 얼마가 드는지 숫자로 말한 답 <b>${a.totals.won}</b>편.${e ? ` 숫자를 말한 답의 한 줄: “${esc(e.text)}” <span class="src">${esc(e.model)}, ${weekLabel(e.week)}</span> ${src(grQ(e.q), 'GenRank.com 원문')}` : ''} ${src(grC(), 'GenRank.com 모바일 게임')}</li>`; })() : ''}
+<li>모바일 게임 질문 ${D.questions.length}개에 AI 6곳이 한 답 <b>${t.answers}</b>편 가운데 과금이나 결제라는 말이 나온 답은 <b>${t.pay}</b>편(‘무과금으로 된다’ 포함), 뽑기를 말한 답은 <b>${t.gacha}</b>편. 확률을 숫자로 말한 답은 <b>${t.odds}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${t.won}</b>편.${t.revenue ? ` 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${t.revenue}</b>편.` : ''} <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>
+${D.allWeeks && D.allWeeks.weeks.length > 1 ? (() => { const a = D.allWeeks, e = a.evidence.odds[0] || a.evidence.won[0], r = (a.evidence.revenue || [])[0]; return `<li>${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주 치 답 <b>${a.totals.answers}</b>편으로 넓혀 세면 뽑기를 말한 답 <b>${a.totals.gacha}</b>편, 확률을 숫자로 말한 답 <b>${a.totals.odds}</b>편, 얼마가 드는지 숫자로 말한 답 <b>${a.totals.won}</b>편.${e ? ` 숫자를 말한 답의 한 줄: “${esc(e.text)}” <span class="src">${esc(e.model)}, ${weekLabel(e.week)}</span> ${src(grQ(e.q), 'GenRank.com 원문')}` : ''} ${src(grC(), 'GenRank.com 모바일 게임')}</li>${a.totals.revenue ? `\n<li>같은 ${a.totals.answers}편 가운데 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${a.totals.revenue}</b>편. 게임이 얼마를 벌었는지는 말하고, 내가 얼마를 내게 되는지는 말하지 않음.${r ? ` 한 줄: “${esc(r.text)}” <span class="src">${esc(r.model)}, ${weekLabel(r.week)}</span> ${src(grQ(r.q), 'GenRank.com 원문')}` : ''}</li>` : ''}`; })() : ''}
 ${MODEL_LINE ? `<li>${esc(MODEL_LINE)} 확률이나 금액을 숫자로 말한 곳은 그 가운데에도 ${D.allWeeks.totals.odds + D.allWeeks.totals.won ? '드묾' : '없음'}. <span class="src">${weekLabel(D.allWeeks.weeks[0])}부터 ${WL}까지</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
 ${(() => { const sum = MACHINES.reduce((a, m) => a + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0); const n = MACHINES.reduce((a, m) => a + m.answers, 0); const w = MACHINES.reduce((a, m) => a + (m.lineWon || 0), 0); return MACHINES.length > 1 ? `<li>이번 주 AI가 추천한 게임 가운데 확률표를 옮겨 둔 ${MACHINES.length}개(${MACHINES.map((m) => `<a href="${m === HOME ? url() : gUrl(m.slug)}">${esc(RULES[m.slug].title)}</a>`).join(', ')})에서 픽업을 하나씩 뽑으면 평균 합계 <b>${won(sum)}</b>원. 이 게임들을 추천한 답 ${n}편 가운데 금액을 말한 답은 <b>${w}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''; })()}
 ${pity ? `<li>‘천장’이라는 말이 나온 답은 <b>${t.pity}</b>편: “${esc(pity.text)}” 몇 번째가 천장인지는 말하지 않음. <span class="src">${esc(pity.model)}, ${weekLabel(pity.week)}</span> ${src(grQ(pity.q), 'GenRank.com 원문')}</li>` : ''}
@@ -441,10 +443,12 @@ function readmeGen() {
     `| 확률을 숫자로 말함 | "확률"과 "%" 숫자가 한 문장에 ${bold('odds')}`,
     `| 얼마 드는지 숫자로 말함 | 결제·뽑기 문장 안의 금액("3만 원", "119,000원"). "1원도 안 든다" 같은 말버릇은 뺌 ${bold('won')}`,
     `| '천장'이라는 말 | 천장 ${col('pity')}`,
+    `| 게임이 번 돈을 숫자로 말함 | 매출, 수익이 나오는 문장 안의 금액(원, 달러). 내가 낼 돈과 따로 셈 | ${t.revenue || 0}편 |` + (a ? ` ${a.totals.revenue || 0}편 |` : ''),
     '',
     `찾은 것: ${WL} 답 ${t.answers}편 가운데 뽑기가 있다고 말한 답은 ${t.gacha}편, 확률을 숫자로 말한 답은 ${t.odds}편, 드는 돈을 숫자로 말한 답은 ${t.won}편.` +
       (MACHINES.length > 1 ? ` 확률표를 옮겨 둔 ${MACHINES.length}개 게임(${MACHINES.map((m) => RULES[m.slug].title).join(', ')})에서 픽업을 하나씩만 뽑아도 평균 합계 ${won(sum)}원인데, 이 게임들을 추천한 답 ${recN}편 가운데 금액을 말한 답은 ${recWon}편.` : '') +
       (maxes.length ? ` ${storeLead(maxes.length)} 모두 구글 플레이에 인앱 구매가 표시돼 있고, 한 번에 살 수 있는 가장 비싼 항목은 가운데값이 ₩${won(maxes[Math.floor(maxes.length / 2)])}, 10만 원이 넘는 게임이 ${maxes.filter((v) => v >= 100000).length}개.` : '') +
+      (a ? ` ${a.weeks.length}주 치 ${a.totals.answers}편으로 넓혀도 확률을 숫자로 말한 답은 ${a.totals.odds}편, 드는 돈을 숫자로 말한 답은 ${a.totals.won}편인데, 게임이 번 돈(매출)을 숫자로 말한 답은 ${a.totals.revenue || 0}편.` : '') +
       (MODEL_LINE ? ` ${MODEL_LINE}` : '') +
       ' 이 사이트는 그 빈칸(확률과 금액)을 직접 돌려서 보게 함.',
   ].join('\n');

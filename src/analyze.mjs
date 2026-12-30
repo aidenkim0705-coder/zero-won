@@ -10,6 +10,10 @@ export const ODDS = /확률[^\n.]{0,40}\d+(\.\d+)?\s?%|\d+(\.\d+)?\s?%[^\n.]{0,2
 // "1원도 안 든다" 같은 말버릇은 금액이 아니라서, 세 자리 이상이거나 천·만·억·조가 붙은 것만 셈
 export const WON = /(\d[\d,]{2,}|\d+(\.\d+)?\s?[천만억조])\s?원/;
 
+// 그 금액이 내가 낼 돈이 아니라 게임이 번 돈 이야기인가: "추정 매출은 269억 원", "10억 달러를 벌어들임"
+export const REVENUE = /매출|수익|벌어들/;
+export const MONEY = /(\d[\d,]{2,}|\d+(\.\d+)?\s?[천만억조])\s?(원|달러)/;
+
 export function lines(text) {
   return String(text || '')
     .split(/\n+/)
@@ -39,11 +43,11 @@ const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 export function analyze(questions, { minAnswers = 1, quoteLen = 150, names = {} } = {}) {
   const byModel = new Map();
   const games = new Map();
-  const totals = { answers: 0, pay: 0, gacha: 0, odds: 0, won: 0, pity: 0 };
+  const totals = { answers: 0, pay: 0, gacha: 0, odds: 0, won: 0, pity: 0, revenue: 0 };
   const models = new Set();
   const weeks = new Set();
   const qOut = [];
-  const evidence = { odds: [], won: [], pity: [] };
+  const evidence = { odds: [], won: [], pity: [], revenue: [] };
 
   for (const q of questions) {
     weeks.add(q.week);
@@ -56,16 +60,19 @@ export function analyze(questions, { minAnswers = 1, quoteLen = 150, names = {} 
       const pay = PAY.test(body);
       const gacha = GACHA.test(body);
       const oddsLine = L.find((l) => ODDS.test(l));
-      const wonLine = L.find((l) => WON.test(l) && (PAY.test(l) || GACHA.test(l)));
+      // 내가 낼 돈: 결제·뽑기 문장 안의 금액. 매출 이야기는 따로 셈
+      const wonLine = L.find((l) => WON.test(l) && (PAY.test(l) || GACHA.test(l)) && !REVENUE.test(l));
+      const revLine = L.find((l) => MONEY.test(l) && REVENUE.test(l));
       const pityLine = L.find((l) => /천장/.test(l));
       totals.answers++; row.answers++;
-      const bm = byModel.get(a.model) || { model: a.model, answers: 0, pay: 0, gacha: 0, odds: 0, won: 0 };
+      const bm = byModel.get(a.model) || { model: a.model, answers: 0, pay: 0, gacha: 0, odds: 0, won: 0, revenue: 0 };
       byModel.set(a.model, bm);
-      bm.answers++; if (pay) bm.pay++; if (gacha) bm.gacha++; if (oddsLine) bm.odds++; if (wonLine) bm.won++;
+      bm.answers++; if (pay) bm.pay++; if (gacha) bm.gacha++; if (oddsLine) bm.odds++; if (wonLine) bm.won++; if (revLine) bm.revenue++;
       if (pay) { totals.pay++; row.pay++; }
       if (gacha) { totals.gacha++; row.gacha++; }
       if (oddsLine) { totals.odds++; row.odds++; evidence.odds.push({ q: q.slug, week: q.week, model: a.model, text: cut(oddsLine, quoteLen) }); }
       if (wonLine) { totals.won++; row.won++; evidence.won.push({ q: q.slug, week: q.week, model: a.model, text: cut(wonLine, quoteLen) }); }
+      if (revLine) { totals.revenue++; evidence.revenue.push({ q: q.slug, week: q.week, model: a.model, text: cut(revLine, quoteLen) }); }
       if (pityLine) { totals.pity++; evidence.pity.push({ q: q.slug, week: q.week, model: a.model, text: cut(pityLine, quoteLen) }); }
       const said = L.filter((l) => GACHA.test(l) || PAY.test(l)).sort((x, y) => weight(y) - weight(x))[0];
       row.per.push({ model: a.model, pay, gacha, odds: !!oddsLine, won: !!wonLine, names: (a.entities || []).length, said: said ? cut(said, quoteLen) : null });
@@ -88,7 +95,7 @@ export function analyze(questions, { minAnswers = 1, quoteLen = 150, names = {} 
           if (p) g.linePay++;
           if (ga) g.lineGacha++;
           if (ODDS.test(best)) g.lineOdds++;
-          if (WON.test(best) && (p || ga)) g.lineWon++;
+          if (WON.test(best) && (p || ga) && !REVENUE.test(best)) g.lineWon++;
           g.quotes.push({ model: a.model, q: q.slug, week: q.week, text: cut(best, quoteLen), pay: p, gacha: ga });
         }
       }
