@@ -7,9 +7,10 @@
   "baseRate": 0.006,
   "hardPity": 90,
   "overallRate": 0.016,
-  "featuredRate": 0.5,
+  "featuredRate": 0.55,
+  "featuredOverall": 1.103,
   "unit": {
-    "name": "원석",
+    "name": "창세의 결정",
     "perPull": 160
   },
   "pack": {
@@ -20,28 +21,44 @@
   "event": {
     "name": "극야의 첫 여명",
     "ends": "2027-01-05",
-    "url": "https://genshin.hoyoverse.com/ko/news/detail/168308"
+    "url": "https://operation-webstatic.hoyoverse.com/gacha_info/hk4e/os_asia/177c7767baf54237b6d6ccb11866b39abbda8ca0/ko-kr.json"
   },
   "sources": [
     {
-      "what": "★5가 안 나온 채 90번째가 되면 반드시 ★5. 그 ★5가 픽업이 아니면 다음 ★5는 반드시 픽업",
-      "by": "원신 공식 홈페이지 공지",
-      "url": "https://genshin.hoyoverse.com/ko/news/detail/17078",
-      "read": "2026-12-25",
+      "what": "★5 캐릭터 기본 확률 0.600%, 천장을 포함한 총 획득 확률 1.600%, 최대 90회 기원 시 ★5 캐릭터 확정. ★5가 나올 때 픽업일 확률은 기본 50.000%, 「별빛 포착」을 포함하면 총 55.000%. 픽업이 아니면 다음 ★5는 반드시 픽업. 픽업 ★5 캐릭터의 총 획득 확률 1.103%",
+      "by": "호요버스 서버의 「극야의 첫 여명」 이벤트 기원 확률 안내문(원문 자료)",
+      "url": "https://operation-webstatic.hoyoverse.com/gacha_info/hk4e/os_asia/177c7767baf54237b6d6ccb11866b39abbda8ca0/ko-kr.json",
+      "read": "2026-12-31",
       "official": true
     },
     {
-      "what": "★5 캐릭터 기본 확률 0.600%, 보장을 포함한 종합 확률 1.600%, 픽업일 확률 50%, 1번에 원석 160개",
-      "by": "게임 안 기원 화면의 [상세]",
-      "url": null,
-      "read": null
+      "what": "창세의 결정(Genesis Crystals) 6,480개 119,000원, 첫 구매 때만 같은 수를 덤으로 줌",
+      "by": "호요버스 공식 충전 센터(한국에서 열면 원화로 표시)",
+      "url": "https://sdk.hoyoverse.com/payment/genshin/en/index.html",
+      "read": "2026-12-31",
+      "official": true
     },
     {
-      "what": "인앱 구매 항목당 ₩1,200 ~ ₩119,000",
-      "by": "구글 플레이 표시",
-      "url": "https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact&hl=ko&gl=KR",
-      "read": "2026-12-25"
+      "what": "뽑기에 쓰는 재화(Primogems)는 직접 살 수 없고, 창세의 결정을 사서 1:1로 바꿈",
+      "by": "호요버스 고객센터 글(영어)",
+      "url": "https://support.hoyoverse.com/hc/en-us/articles/50333864357145-How-do-I-purchase-Primogems",
+      "read": "2026-12-31",
+      "official": true
+    },
+    {
+      "what": "같은 창세의 결정 6,480개가 애플 앱 스토어(한국)에서는 141,000원",
+      "by": "애플 앱 스토어(한국) 앱 내 구입 표시",
+      "url": "https://apps.apple.com/kr/app/id1517783697",
+      "read": "2026-12-31",
+      "official": true
+    },
+    {
+      "what": "기원 1번에 재화 160개",
+      "by": "게임 안 화면에만 적혀 있는 값. 웹에 공개된 게임사 글(확률 안내문, 충전 센터, 고객센터 글)에서는 찾지 못해 직접 확인하지 못함",
+      "url": null,
+      "read": null,
+      "inGame": true
     }
   ],
-  "caveat": "기본 확률 0.600%, 90번째 보장, 종합 확률 1.600%는 게임사가 공개한 숫자. 보장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률 1.600%에 맞도록 계산해 넣음."
+  "caveat": "기본 확률 0.600%, 최대 90회, 총 획득 확률 1.600%는 게임사가 적어 둔 숫자. 천장 직전에 확률이 오르는 구간은 공개되지 않아, 총 획득 확률 1.600%에 맞도록 계산해 넣음. 「별빛 포착」은 연달아 놓치면 확정되는 규칙이지만 여기서는 게임사가 적은 총 55.000%를 매번 같은 확률로 넣음."
 }

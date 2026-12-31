@@ -8,8 +8,9 @@
   "hardPity": 90,
   "overallRate": 0.016,
   "featuredRate": 0.5,
+  "featuredOverall": 1.067,
   "unit": {
-    "name": "폴리크롬",
+    "name": "모노크롬",
     "perPull": 160
   },
   "pack": {
@@ -17,27 +18,40 @@
     "amount": 6480,
     "price": 119000
   },
-  "event": null,
+  "event": {
+    "name": "밤을 태워 이룬 낮",
+    "ends": "2027-01-12",
+    "url": "https://operation-webstatic.hoyoverse.com/gacha_info/nap/prod_gf_jp/658a4de1f8a8d6c8204c0989e107e621c1ac0b17/ko-kr.json"
+  },
   "sources": [
     {
-      "what": "S급 에이전트 기본 확률 0.600%, 90번째 보장, 보장을 포함한 종합 확률 1.600%, 픽업일 확률 50%, 픽업이 아니면 다음 S급 에이전트는 반드시 픽업, 1번에 폴리크롬 160개",
-      "by": "게임 안 신호 탐색 화면의 [상세]",
-      "url": null,
-      "read": null
-    },
-    {
-      "what": "S급 에이전트 기본 확률 0.600%, 보장을 포함한 확률 1.600%, 90번 안에 보장, 픽업일 확률 50%, 픽업이 아니면 다음은 픽업 확정이 같은 숫자로 적혀 있음",
-      "by": "Icy Veins 안내 글(영어, 게임사 글 아님)",
-      "url": "https://www.icy-veins.com/zenless-zone-zero/exclusive-channel",
+      "what": "S급 에이전트 기본 확률 0.600%, 천장을 포함한 종합 확률 1.600%, 최대 90회 변조 시 S급 에이전트 100% 획득. S급이 나올 때 50.000% 확률로 이번 기간 한정 S급 에이전트, 아니면 다음 S급은 반드시 한정 S급 에이전트. 한정 S급 에이전트의 종합 확률 1.067%",
+      "by": "호요버스 서버의 「밤을 태워 이룬 낮」 독점 채널 확률 안내문(원문 자료)",
+      "url": "https://operation-webstatic.hoyoverse.com/gacha_info/nap/prod_gf_jp/658a4de1f8a8d6c8204c0989e107e621c1ac0b17/ko-kr.json",
       "read": "2026-12-31",
-      "check": true
+      "official": true
     },
     {
-      "what": "인앱 구매 항목당 최고 ₩119,000. 이 값을 6,480개 묶음 가격으로 봄",
-      "by": "구글 플레이 표시",
-      "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.Nap&hl=ko&gl=KR",
-      "read": "2026-12-25"
+      "what": "모노크롬×6,480 ￦119,000",
+      "by": "애플 앱 스토어(한국) 앱 내 구입 표시",
+      "url": "https://apps.apple.com/kr/app/id1606356401",
+      "read": "2026-12-31",
+      "official": true
+    },
+    {
+      "what": "6480개 묶음 119,000원",
+      "by": "호요버스 공식 충전 센터(한국에서 열면 원화로 표시)",
+      "url": "https://sdk.hoyoverse.com/payment/zenless/en/index.html",
+      "read": "2026-12-31",
+      "official": true
+    },
+    {
+      "what": "변조 1번에 재화 160개, 모노크롬 1개가 그 재화 1개로 바뀐다는 것",
+      "by": "게임 안 화면에만 적혀 있는 값. 웹에 공개된 게임사 글(확률 안내문, 충전 센터, 고객센터 글)에서는 찾지 못해 직접 확인하지 못함",
+      "url": null,
+      "read": null,
+      "inGame": true
     }
   ],
-  "caveat": "기본 확률 0.600%, 90번째 보장, 종합 확률 1.600%는 게임사가 게임 안에 공개한 숫자. 보장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률에 맞도록 계산해 넣음. 게임 밖 안내 글로 다시 맞춰 본 숫자와 맞춰 보지 못한 숫자는 출처 줄에 따로 적음."
+  "caveat": "기본 확률 0.600%, 최대 90회, 종합 확률 1.600%는 게임사가 적어 둔 숫자. 천장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률 1.600%에 맞도록 계산해 넣음."
 }

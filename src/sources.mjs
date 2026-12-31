@@ -22,7 +22,18 @@ const ODDS = /(?:확률|출현율|당첨률|drop rate|rate|chance|odds)[^.。!?\
 const PITY = /천장[^.。!?\n]{0,24}?(\d{2,3})\s?(?:회|번|뽑|연차|연)|(\d{2,3})\s?(?:회|번|뽑|연차|연)[^.。!?\n]{0,14}?(?:천장|확정|보장)|pity[^.。!?\n]{0,24}?(\d{2,3})\b|\b(\d{2,3})\s?(?:pulls|wishes|warps)\b/gi;
 const PRICE = /(?:과금|결제|현질|패키지|월정액|패스|인앱|구매|충전)[^.。!?\n]{0,30}?(?:\d[\d,]{2,}|\d+(?:\.\d+)?\s?(?:만|천))\s?원|(?:\d[\d,]{2,}|\d+(?:\.\d+)?\s?(?:만|천))\s?원[^.。!?\n]{0,20}?(?:과금|결제|현질|패키지|월정액|패스|인앱|구매|충전)/;
 const REVENUE = /(?:매출|수익|revenue|grossing)[^.。!?\n]{0,40}?(?:\d[\d,.]*\s?(?:억|조|만)\s?(?:원|달러)|\$\s?\d[\d,.]*\s?(?:million|billion|M|B)?)|(?:\d[\d,.]*\s?(?:억|조)\s?(?:원|달러)|\$\s?\d[\d,.]*\s?(?:million|billion))[^.。!?\n]{0,40}?(?:매출|수익|revenue)/i;
-const PLAYPRICE = /₩\s?([\d,]{3,})\s?[~\-–]\s?₩\s?([\d,]{3,})/;
+// 구글 플레이 앱 페이지에는 비슷한 앱들의 인앱 구매 가격대도 함께 실려 있음.
+// 그래서 페이지의 정보 묶음(AF_initDataCallback) 가운데 그 앱의 꾸러미 이름이 들어 있는 묶음에 적힌
+// '항목당 ₩최저 - ₩최고'만 그 앱의 가격대로 읽음. 그런 줄이 없으면 인앱 구매 표시가 없는 앱.
+export function playRange(html, id) {
+  for (const b of html.split('AF_initDataCallback(').slice(1)) {
+    if (!b.includes('"' + id + '"')) continue;
+    const m = /항목당\s?₩\s?([\d,]+)\s?[-~–]\s?₩\s?([\d,]+)/.exec(b);
+    if (m) return { min: +m[1].replace(/,/g, ''), max: +m[2].replace(/,/g, '') };
+  }
+  return null;
+}
+const isPlay = (url) => { try { const u = new URL(url); return u.hostname === 'play.google.com' && u.pathname === '/store/apps/details'; } catch { return false; } };
 
 export const toText = (html) => html
   .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
@@ -111,7 +122,7 @@ async function open(url, games) {
     const text = toText(html);
     if (text.length < 200) return { k: 'fail', s: 'empty' };
     const r = { k: 'ok', ...scan(text, games) };
-    if (u.hostname === 'play.google.com' && u.pathname === '/store/apps/details') { const m = PLAYPRICE.exec(html); const id = u.searchParams.get('id'); r.play = m ? { id, min: +m[1].replace(/,/g, ''), max: +m[2].replace(/,/g, '') } : { id }; }
+    if (isPlay(u.href)) { const id = u.searchParams.get('id'); r.play = { id, ...(playRange(html, id) || {}) }; r.pv = 2; }
     return r;
   } catch (e) { return { k: 'fail', s: e.name === 'TimeoutError' ? 'slow' : 'net' }; }
 }
@@ -140,8 +151,9 @@ async function main() {
 
   const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
   const today = new Date().toISOString().slice(0, 10);
-  const stale = (r) => !r || r.v !== 2 || (r.k === 'fail' && r.at < new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10));
-  const todo = [...urls.keys()].filter((u) => stale(cache[u]));
+  // 구글 플레이 페이지는 읽는 규칙을 고쳤으므로(그 앱 자신의 묶음만), 옛 규칙으로 읽은 것은 다시 엶
+  const stale = (r, u) => !r || r.v !== 2 || (r.k === 'ok' && isPlay(u) && r.pv !== 2) || (r.k === 'fail' && r.at < new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10));
+  const todo = [...urls.keys()].filter((u) => stale(cache[u], u));
   const hosts = new Map(); for (const u of todo) { let h = 'x'; try { h = new URL(u).hostname; } catch {} (hosts.get(h) || hosts.set(h, []).get(h)).push(u); }
   const until = Date.now() + BUDGET; let done = 0;
   const lanes = [...hosts.values()];
@@ -175,7 +187,7 @@ async function main() {
     byGame[g.slug] = { pages: mine.length, odds: mine.filter((x) => x.r.games[g.slug].odds).length, pity: mine.filter((x) => x.r.games[g.slug].pity).length, list: mine.sort((a, b) => score(b) - score(a) || b.answers - a.answers).slice(0, 5).map((x) => slim(x, g.slug)) };
   }
   // 구글 플레이: AI가 인용한 스토어 페이지에 적힌 인앱 구매 가격대
-  const playRows = rows.filter((x) => { try { const u = new URL(x.url); return u.hostname === 'play.google.com' && u.pathname === '/store/apps/details'; } catch { return false; } });
+  const playRows = rows.filter((x) => isPlay(x.url));
   const apps = {};
   for (const x of playRows) {
     const p = x.r?.play; if (!p?.max) continue;

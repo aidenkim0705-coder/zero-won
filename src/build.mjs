@@ -55,15 +55,19 @@ const grC = () => `${GR}/c/${enc(D.category.key)}`;
 const src = (href, what = 'GenRank.com에서 보기') => `<a class="src" href="${esc(href)}" rel="noopener">${esc(what)}</a>`;
 const Q = Object.fromEntries(D.questions.map((q) => [q.slug, q]));
 const G = Object.fromEntries(D.games.map((g) => [g.slug, g]));
-// 스토어 가격: 따로 읽어 둔 값이 먼저, 없는 게임은 AI가 출처로 붙인 구글 플레이 페이지에서 읽은 값.
-// (자동으로 읽은 값은 접속한 곳에 따라 환산 가격이 섞일 수 있어, 두 값이 다르면 읽어 둔 값을 씀)
-const play = (slug) => { const a = S?.play?.apps?.[slug], m = PLAY.apps[slug]; return m ? { ...m, read: PLAY.read } : a ? { ...a, cited: true } : null; };
+// 스토어 가격: 한국에서 구글 플레이 앱 페이지를 직접 열어 읽어 둔 값(data/store/play.json)이 먼저,
+// 아직 읽어 두지 못한 게임만 AI가 출처로 붙인 구글 플레이 페이지에서 읽은 값(data/sources.json).
+// 읽어 둔 표에 '인앱 구매 표시 없음'(none)으로 적힌 게임은 가격이 없는 것으로 봄.
+const play = (slug) => { const a = S?.play?.apps?.[slug], m = PLAY.apps[slug]; return m ? (m.none ? null : { ...m, read: PLAY.read }) : a ? { ...a, cited: true } : null; };
+const noIap = (slug) => !!PLAY.apps[slug]?.none;
+// 두 값이 다르면 빌드할 때 알려 줌(읽어 둔 값을 씀)
+for (const [slug, a] of Object.entries(S?.play?.apps || {})) { const m = PLAY.apps[slug]; if (m && (m.none || m.max !== a.max || m.min !== a.min)) console.warn(`스토어 가격이 다름: ${slug} 읽어 둔 값 ${m.none ? '표시 없음' : m.min + '~' + m.max}, 자동으로 읽은 값 ${a.min}~${a.max}`); }
 const http = (u) => (/^https?:\/\//.test(u || '') ? u : '#');
 
 // 기계에 올리는 게임: 공개 확률을 옮겨 적은 게임 가운데 이번 주 AI 답에 나온 것, 많이 나온 순
 const MACHINES = D.games.filter((g) => RULES[g.slug]);
-// 첫 화면에 올릴 게임: 이번 주 AI 답이 가장 많은 뽑기 게임. 답 수가 같으면 확률 규칙을 게임사 공지로 확인해 둔 게임 먼저
-const dated = (g) => ((RULES[g.slug].sources || []).some((x) => x.official && x.url) ? 1 : 0);
+// 첫 화면에 올릴 게임: 이번 주 AI 답이 가장 많은 뽑기 게임. 답 수가 같으면 게임사 글과 스토어 표시로 확인해 둔 줄이 더 많은 게임 먼저
+const dated = (g) => (RULES[g.slug].sources || []).filter((x) => x.official && x.url).length;
 const HOME = [...MACHINES].sort((a, b) => b.answers - a.answers || dated(b) - dated(a))[0];
 const pages = [];
 
@@ -108,7 +112,7 @@ ${STATUS && STATUS.ok === false ? '' : staleBanner()}
 <footer class="end">
 <p>출처: <a href="${GR}" rel="noopener">GenRank.com</a>. AI 6곳(${D.models.map(esc).join(', ')})의 답은 GenRank.com이 ${WL}에 측정한 것이고, 세어 본 숫자는 이 사이트가 그 답 원문을 센 것.</p>
 <p>다음 측정은 ${md(NEXT)}(일). 새 주 자료가 나오면 다시 받아 이 화면을 새로 만듦.</p>
-<p>스토어 가격은 구글 플레이(한국) 표시를 ${md(PLAY.read)}에 읽은 값${S ? `(읽어 두지 못한 게임은 AI가 출처로 붙인 페이지를 ${md(S.read)}에 읽음)` : ''}. 확률과 보장 횟수는 게임사가 공개한 숫자.</p>
+<p>스토어 가격은 한국에서 구글 플레이 앱 페이지를 ${md(PLAY.read)}에 직접 열어 읽은 표시. 확률과 천장 횟수는 게임사가 공개한 글에서 ${md(PLAY.read)}에 읽은 숫자이고, 게임 안 화면에만 있어 확인하지 못한 값은 ‘이 숫자는 어디서 왔나’에 따로 적음.</p>
 <p><a href="${cUrl()}">모바일 게임 전체</a> · ${REPO ? `<a href="${REPO}#readme" rel="noopener">만든 방법과 코드</a> · ` : ''}만든 사람 theak</p>
 </footer>
 </div>
@@ -171,7 +175,7 @@ function quotesHtml(g, n = 4) {
 }
 
 function gameRows(list) {
-  return `<ol class="rows">` + list.map((g) => { const p = play(g.slug); return `<li><a class="name" href="${gUrl(g.slug)}">${esc(g.name)}</a><span class="max">${p ? '₩' + won(p.max) : '안 읽음'}</span><span class="meta">AI ${aiCount(g)}곳 · 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))}${p ? ` · <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a>` : ''}</span></li>`; }).join('\n') + `</ol>`;
+  return `<ol class="rows">` + list.map((g) => { const p = play(g.slug); return `<li><a class="name" href="${gUrl(g.slug)}">${esc(g.name)}</a><span class="max">${p ? '₩' + won(p.max) : noIap(g.slug) ? '인앱 구매 없음' : '안 읽음'}</span><span class="meta">AI ${aiCount(g)}곳 · 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))}${p ? ` · <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a>` : ''}</span></li>`; }).join('\n') + `</ol>`;
 }
 
 function ledgerSection() {
@@ -234,11 +238,11 @@ ${FACT_LINE}
 <p class="note" id="sample-note">견본: 100명이 돌리면 50번째 사람쯤의 영수증. 손잡이를 돌리면 내 영수증으로 바뀜.</p>
 <div class="paper" id="paper" aria-live="polite">${receiptHtml(rule, state, said, per)}</div>
 <div class="teeth" aria-hidden="true"></div>
-<div class="price"><label for="pk-price">뽑기 1번 값 <b><span id="per">${won(per)}</span>원</b>. 처음 값은 ${esc(rule.pack.name)} ₩${won(rule.pack.price)}. 내 결제창에 뜬 숫자로 바꾸면 다시 계산됨.</label><input id="pk-price" inputmode="numeric" value="${rule.pack.price}" aria-label="결제 금액(원)"><span>원에</span><input id="pk-amount" inputmode="numeric" value="${rule.pack.amount}" aria-label="받는 개수"><span>개</span></div>
+<div class="price"><label for="pk-price">뽑기 1번 값 <b><span id="per">${won(per)}</span>원</b>. ${esc(rule.pack.name)} ₩${won(rule.pack.price)}은 스토어와 게임사 글에서 읽은 값, 1번에 ${rule.unit.perPull}개는 게임 안 화면에만 있어 확인하지 못한 값. 내 결제창과 뽑기 화면에 뜬 숫자로 바꾸면 다시 계산됨.</label><input id="pk-price" inputmode="numeric" value="${rule.pack.price}" aria-label="결제 금액(원)"><span>원에</span><input id="pk-amount" inputmode="numeric" value="${rule.pack.amount}" aria-label="받는 개수"><span>개</span><span class="pre">뽑기 1번에</span><input id="pk-per" inputmode="numeric" value="${rule.unit.perPull}" aria-label="뽑기 1번에 드는 개수"><span>개</span></div>
 <ul class="todo" aria-label="영수증을 보고 바로 할 일">
 <li><div class="line"><span>이번 달 한도 정하기</span><input id="budget" inputmode="numeric" placeholder="예: 30000" aria-label="이번 달 한도(원)"><button id="budget-save">저장</button></div><small id="budget-out">한도를 정해 두면 그 돈으로 몇 번인지, 보장까지 몇 달인지 나옴.</small></li>
 <li><div class="line"><span>오늘은 안 지르고 닫기</span><button id="skip">참은 돈에 더하기</button></div><small>영수증 금액이 아래 장부의 ‘참은 돈’에 쌓임.</small></li>
-${rule.event ? `<li><div class="line"><span>픽업 끝나는 날(${md(rule.event.ends)}) 달력에 넣기</span><button id="ics">달력 파일</button></div><small>「${esc(rule.event.name)}」 · <a class="src" href="${esc(rule.event.url)}" rel="noopener">게임사 공지</a>. 전날 알림이 같이 들어감.</small></li>` : ''}
+${rule.event ? `<li><div class="line"><span>픽업 끝나는 날(${md(rule.event.ends)}) 달력에 넣기</span><button id="ics">달력 파일</button></div><small>「${esc(rule.event.name)}」 · <a class="src" href="${esc(rule.event.url)}" rel="noopener">게임사 확률 안내문</a>에 적힌 끝나는 날. 전날 알림이 같이 들어감.</small></li>` : ''}
 <li><div class="line"><span>같이 하는 친구나 부모님께 영수증 보내기</span><button id="share">보내기</button></div><small>횟수, 금액, 이 화면 주소가 글로 나감.</small></li>
 <li><div class="line"><span>AI에게 빠진 숫자 되묻기</span><button id="ask">문장 복사</button></div><small id="ask-text">“${esc(askOf(g))}”</small></li>
 ${readRow(g)}
@@ -254,11 +258,12 @@ ${quotesHtml(g)}
 <section id="odds">
 <h2>이 숫자는 어디서 왔나</h2>
 <ol class="found">
-${rule.sources.map((s) => `<li>${esc(s.what)}. ${s.url ? `<a class="src" href="${esc(s.url)}" rel="noopener">${esc(s.by)}</a>` : `<span class="src">${esc(s.by)}</span>`}${s.read ? ` <span class="src">(${md(s.read)}에 읽음)</span>` : ''}</li>`).join('\n')}
+${rule.sources.map((s) => `<li>${s.inGame ? '<b>확인하지 못한 값</b>: ' : ''}${esc(s.what)}. ${s.url ? `<a class="src" href="${esc(s.url)}" rel="noopener">${esc(s.by)}</a>` : `<span class="src">${esc(s.by)}</span>`}${s.read ? ` <span class="src">(${md(s.read)}에 직접 열어 읽음)</span>` : ''}</li>`).join('\n')}
+${rule.featuredOverall ? `<li>맞춰 보기: 위 숫자로 계산한 픽업 종합 확률은 <b>${(100 / dist.mean).toFixed(3)}%</b>, 게임사가 안내문에 적어 둔 값은 <b>${rule.featuredOverall.toFixed(3)}%</b>.</li>` : ''}
 <li>이 규칙으로 계산하면 ${esc(rule.want)}까지 평균 <b>${Math.round(dist.mean)}</b>번(약 ${won(dist.mean * per)}원), 절반은 <b>${dist.median}</b>번 안에, 10명 중 1명은 <b>${dist.p90}</b>번을 넘김(${won(dist.p90 * per)}원 넘게). 가장 운이 나쁘면 <b>${dist.max}</b>번, ${won(dist.max * per)}원.</li>
 <li>${esc(rule.caveat)}</li>
 ${readLine(g)}
-${p ? `<li>구글 플레이에 표시된 ${esc(g.name)}의 인앱 구매는 항목당 ₩${won(p.min)}부터 ₩${won(p.max)}까지. <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(p.read)}에 읽음${p.cited ? ', AI가 출처로 붙인 페이지' : ''})</span></li>` : ''}
+${p ? `<li>구글 플레이(한국)에 표시된 ${esc(g.name)}의 인앱 구매는 항목당 ₩${won(p.min)}부터 ₩${won(p.max)}까지. <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(p.read)}에 ${p.cited ? '읽음, AI가 출처로 붙인 페이지' : '직접 열어 읽음'})</span></li>` : ''}
 </ol>
 </section>
 ${home ? foundSection() + listSection(12) : `<section><h2>${esc(josa(g.name, '이', '가'))} 나온 질문</h2>${questionRows(g.questions.map((s) => Q[s]).filter(Boolean))}</section>`}
@@ -284,13 +289,10 @@ function modelLine(bm, label) {
 }
 const MODEL_LINE = D.allWeeks && D.allWeeks.weeks.length > 1 ? modelLine(D.allWeeks.byModel, `${D.allWeeks.weeks.length}주 동안`) : '';
 
-// 결과 뒤 할 일: 공식 공지 주소가 있으면 공지로, 없으면 게임 안 어느 화면인지와 다시 맞춰 본 글
+// 결과 뒤 할 일: 게임사가 확률과 천장 규칙을 적어 둔 글을 바로 엶. 그런 글을 읽어 두지 못한 규칙에는 이 줄을 내지 않음
 const noticeRow = (rule) => {
   const off = rule.sources.find((x) => x.official && x.url);
-  if (off) return `<li><div class="line"><span>게임사가 공개한 확률과 보장 규칙 직접 보기</span><a class="btn" href="${esc(off.url)}" rel="noopener">공지 열기</a></div><small>${esc(off.what)}</small></li>`;
-  const inGame = rule.sources.find((x) => !x.url) || rule.sources[0];
-  const chk = rule.sources.find((x) => x.check && x.url);
-  return `<li><div class="line"><span>확률과 보장 규칙 직접 보기: ${esc(inGame.by)}</span>${chk ? `<a class="btn" href="${esc(chk.url)}" rel="noopener">안내 글 열기</a>` : ''}</div><small>${esc(inGame.what)}${chk ? `. 단추는 ${esc(chk.by)}` : ''}</small></li>`;
+  return off ? `<li><div class="line"><span>게임사가 공개한 확률과 천장 규칙 직접 보기</span><a class="btn" href="${esc(off.url)}" rel="noopener">안내문 열기</a></div><small>${esc(off.by)}. ${esc(off.what)}</small></li>` : '';
 };
 // ---------- AI가 답에 붙인 글(인용)을 직접 열어 본 결과 ----------
 const srcOf = (slug) => S?.games?.[slug] || null;
@@ -332,7 +334,12 @@ const weekDiff = () => {
 const diffText = (d) => `바로 앞 측정(${md(d.week)} 주)에는 AI 답 3편 이상에 나온 게임이 ${d.before}개, 이번 주는 ${D.games.length}개. 새로 들어온 게임 ${d.inn.length}개${d.inn.length ? `(${d.inn.map((g) => g.name).join(', ')})` : ''}, 빠진 게임 ${d.out.length}개${d.out.length ? `(${d.out.map((g) => g.name).join(', ')})` : ''}.`;
 
 // 스토어 표시를 읽어 둔 게임만 세어 말함(새 주에 처음 나온 게임은 아직 읽지 않았을 수 있음)
-const storeLead = (n) => n === D.games.length ? `AI 답 3편 이상에 나온 게임 ${n}개는` : `AI 답 3편 이상에 나온 게임 ${D.games.length}개 가운데 스토어 표시를 읽어 둔 ${n}개는`;
+// 이번 주 게임들의 구글 플레이 표시: 인앱 구매 가격대가 있는 게임, 표시가 없는 게임, 아직 읽어 두지 못한 게임
+const storeLead = () => {
+  const yes = D.games.filter((g) => play(g.slug)).length, none = D.games.filter((g) => !play(g.slug) && noIap(g.slug)), rest = D.games.length - yes - none.length;
+  if (yes === D.games.length) return `AI 답 3편 이상에 나온 게임 ${yes}개 모두에 구글 플레이(한국) 인앱 구매 표시가 있음.`;
+  return `AI 답 3편 이상에 나온 게임 ${D.games.length}개 가운데 ${yes}개에 구글 플레이(한국) 인앱 구매 표시가 있음` + (none.length ? `(표시가 없는 게임: ${none.map((g) => g.name).join(', ')})` : '') + (rest ? `, 읽어 두지 못한 게임 ${rest}개` : '') + '.';
+};
 
 function foundSection() {
   const t = D.totals;
@@ -352,7 +359,7 @@ ${BW.length > 1 ? `<li>${weekLead()}<ul class="weeks">${weekRows().map((r) => `<
 ${MODEL_LINE ? `<li>${esc(MODEL_LINE)} 확률이나 금액을 숫자로 말한 곳은 그 가운데에도 ${D.allWeeks.totals.odds + D.allWeeks.totals.won ? '드묾' : '없음'}. <span class="src">${weekLabel(D.allWeeks.weeks[0])}부터 ${WL}까지</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
 ${(() => { const sum = MACHINES.reduce((a, m) => a + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0); const n = MACHINES.reduce((a, m) => a + m.answers, 0); const w = MACHINES.reduce((a, m) => a + (m.lineWon || 0), 0); return MACHINES.length > 1 ? `<li>이번 주 AI가 추천한 게임 가운데 확률표를 옮겨 둔 ${MACHINES.length}개(${MACHINES.map((m) => `<a href="${m === HOME ? url() : gUrl(m.slug)}">${esc(RULES[m.slug].title)}</a>`).join(', ')})에서 픽업을 하나씩 뽑으면 평균 합계 <b>${won(sum)}</b>원. 이 게임들을 추천한 답 ${n}편 가운데 금액을 말한 답은 <b>${w}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''; })()}
 ${pity ? `<li>‘천장’이라는 말이 나온 답은 <b>${t.pity}</b>편: “${esc(pity.text)}” 몇 번째가 천장인지는 말하지 않음. <span class="src">${esc(pity.model)}, ${weekLabel(pity.week)}</span> ${src(grQ(pity.q), 'GenRank.com 원문')}</li>` : ''}
-<li>${storeLead(maxes.length)} 모두 구글 플레이에 인앱 구매가 표시돼 있음. 한 번에 살 수 있는 가장 비싼 항목은 가운데값 <b>₩${won(mid)}</b>, 10만 원이 넘는 게임이 <b>${over}</b>개. 가장 비싼 건 <a href="${gUrl(top.slug)}">${esc(top.name)}</a> ₩${won(play(top.slug).max)}. <span class="src">${md(PLAY.read)}에 읽은 스토어 표시, ${WL} 답</span> ${src(grE(top.slug))}</li>
+<li>${esc(storeLead())} 한 번에 살 수 있는 가장 비싼 항목은 가운데값 <b>₩${won(mid)}</b>, 10만 원이 넘는 게임이 <b>${over}</b>개. 가장 비싼 건 <a href="${gUrl(top.slug)}">${esc(top.name)}</a> ₩${won(play(top.slug).max)}. <span class="src">${md(PLAY.read)}에 읽은 스토어 표시, ${WL} 답</span> ${src(grE(top.slug))}</li>
 <li>“무과금으로도 할 만한 모바일 게임”을 물은 답 ${Q['gaming-mobile-best-general']?.answers ?? 0}편 가운데 뽑기를 말한 답은 <b>${Q['gaming-mobile-best-general']?.gacha ?? 0}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${Q['gaming-mobile-best-general']?.won ?? 0}</b>편. <span class="src">${WL}</span> ${src(grQ('gaming-mobile-best-general'), 'GenRank.com 원문')} · <a class="src" href="${qUrl('gaming-mobile-best-general')}">이 질문 세어 보기</a></li>
 </ol>
 </section>`;
@@ -422,7 +429,7 @@ ${quotesHtml(g)}
 <ol class="found">
 <li>${esc(josa(g.name, '을', '를'))} 추천한 답 <b>${g.answers}</b>편 가운데 그 문장에서 뽑기를 말한 답은 <b>${g.lineGacha}</b>편, 과금이나 결제라는 말이 나온 답은 <b>${g.linePay}</b>편, 확률을 숫자로 말한 답은 <b>${g.lineOdds || 0}</b>편. <span class="src">${wlOf(g)}</span> ${src(grE(g.slug))}</li>
 ${readLine(g)}
-${p ? `<li>구글 플레이에 표시된 인앱 구매는 항목당 <b>₩${won(p.min)}</b>부터 <b>₩${won(p.max)}</b>까지. <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(p.read)}에 읽음${p.cited ? ', AI가 출처로 붙인 페이지' : ''})</span></li>` : `<li>스토어 표시 가격을 아직 읽지 못한 게임.</li>`}
+${p ? `<li>구글 플레이(한국)에 표시된 인앱 구매는 항목당 <b>₩${won(p.min)}</b>부터 <b>₩${won(p.max)}</b>까지. <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(p.read)}에 ${p.cited ? '읽음, AI가 출처로 붙인 페이지' : '직접 열어 읽음'})</span></li>` : noIap(g.slug) ? `<li>구글 플레이(한국) 앱 페이지에 인앱 구매 표시가 없는 게임. <a class="src" href="${esc(PLAY.apps[g.slug].url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(PLAY.read)}에 직접 열어 읽음)</span></li>` : `<li>스토어 표시 가격을 아직 읽지 못한 게임.</li>`}
 <li>이 게임의 확률표는 아직 옮겨 적지 못해, 위 칸에 넣은 숫자로만 계산함. 확률표를 옮겨 둔 게임은 <a href="${url()}">${esc(MACHINES.map((m) => RULES[m.slug].title).join(', '))}</a>.</li>
 </ol>
 </section>
@@ -517,7 +524,7 @@ function readmeGen() {
     '',
     `찾은 것: ${WL} 답 ${t.answers}편 가운데 뽑기가 있다고 말한 답은 ${t.gacha}편, 확률을 숫자로 말한 답은 ${t.odds}편, 드는 돈을 숫자로 말한 답은 ${t.won}편.` +
       (MACHINES.length > 1 ? ` 확률표를 옮겨 둔 ${MACHINES.length}개 게임(${MACHINES.map((m) => RULES[m.slug].title).join(', ')})에서 픽업을 하나씩만 뽑아도 평균 합계 ${won(sum)}원인데, 이 게임들을 추천한 답 ${recN}편 가운데 금액을 말한 답은 ${recWon}편.` : '') +
-      (maxes.length ? ` ${storeLead(maxes.length)} 모두 구글 플레이에 인앱 구매가 표시돼 있고, 한 번에 살 수 있는 가장 비싼 항목은 가운데값이 ₩${won(maxes[Math.floor(maxes.length / 2)])}, 10만 원이 넘는 게임이 ${maxes.filter((v) => v >= 100000).length}개.` : '') +
+      (maxes.length ? ` ${storeLead()} 한 번에 살 수 있는 가장 비싼 항목은 가운데값이 ₩${won(maxes[Math.floor(maxes.length / 2)])}, 10만 원이 넘는 게임이 ${maxes.filter((v) => v >= 100000).length}개.` : '') +
       (a ? ` ${a.weeks.length}주 치 ${a.totals.answers}편으로 넓혀도 확률을 숫자로 말한 답은 ${a.totals.odds}편, 드는 돈을 숫자로 말한 답은 ${a.totals.won}편인데, 게임이 번 돈(매출)을 숫자로 말한 답은 ${a.totals.revenue || 0}편.` : '') +
       (MODEL_LINE ? ` ${MODEL_LINE}` : '') +
       (BW.length > 1 ? ` ${weekLead()} ${weekRows().join(' / ')}.` : '') +
@@ -537,9 +544,24 @@ function readmeGen() {
     '',
     `${WL} 자료로 모두 ${pages.length}쪽. 첫 화면 HTML에 든 GenRank.com 링크는 ${links}개.`,
   ].join('\n');
+  // 계산 표와 숫자별 출처 표: 확률표 파일(data/gacha)에서 그대로 만듦
+  const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
+  const all = Object.values(RULES).sort((x, y) => (G[y.slug]?.answers || 0) - (G[x.slug]?.answers || 0));
+  const calc = [
+    '| 게임 | 기본 | 천장 | 종합 | 픽업일 확률 | 계산한 픽업 종합 확률 | 게임사가 적은 값 | 평균 | 절반은 이 안에 | 10명 중 1명은 넘김 | 가장 운 나쁘면 |',
+    '|---|---|---|---|---|---|---|---|---|---|---|',
+    ...all.map((r) => { const d = distribution(r), per = pricePerPull(r); return `| ${r.title} | ${pct(r.baseRate)} | ${r.hardPity}번 | ${pct(r.overallRate)} | ${pct(r.featuredRate, 2).replace(/\.?0+%$/, '%')} | ${(100 / d.mean).toFixed(3)}% | ${r.featuredOverall ? r.featuredOverall.toFixed(3) + '%' : '안내문에 없음'} | ${Math.round(d.mean)}번 · ${won(d.mean * per)}원 | ${d.median}번 · ${won(d.median * per)}원 | ${d.p90}번 · ${won(d.p90 * per)}원 | ${d.max}번 · ${won(d.max * per)}원 |`; }),
+    '',
+    `금액은 ${all[0].pack.amount.toLocaleString('ko-KR')}개 묶음 ₩${won(all[0].pack.price)}을 1번에 ${all[0].unit.perPull}개로 나눈 값(1번 ${won(pricePerPull(all[0]))}원). 묶음 크기와 가격은 스토어와 게임사 충전 센터에서 읽은 값이고, 1번에 ${all[0].unit.perPull}개는 게임 안 화면에만 있어 확인하지 못한 값이라 화면에 그렇게 적고 고칠 수 있게 함.`,
+  ].join('\n');
+  const srcRows = [
+    '| 게임 | 숫자 | 어디서 읽었나 | 읽은 날 |',
+    '|---|---|---|---|',
+    ...all.flatMap((r) => r.sources.map((x) => `| ${r.title} | ${x.what} | ${x.url ? `[${x.by}](${x.url})` : x.by} | ${x.read ? md(x.read) : '**확인하지 못함**'} |`)),
+  ].join('\n');
   const text = readFileSync(file, 'utf8');
   let next = text;
-  for (const [k, v] of Object.entries({ counts, pages: pagesBlock })) {
+  for (const [k, v] of Object.entries({ counts, pages: pagesBlock, calc, sources: srcRows })) {
     next = next.replace(new RegExp(`(<!-- gen:${k} -->)[\\s\\S]*?(<!-- /gen:${k} -->)`), (_, open, close) => `${open}\n${v}\n${close}`);
   }
   if (next !== text) writeFileSync(file, next);

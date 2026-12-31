@@ -7,37 +7,44 @@
   "baseRate": 0.006,
   "hardPity": 90,
   "overallRate": 0.016,
-  "featuredRate": 0.5,
+  "featuredRate": 0.5625,
+  "featuredOverall": 1.113,
   "unit": {
-    "name": "성옥",
+    "name": "오래된 꿈",
     "perPull": 160
   },
   "pack": {
-    "name": "고대의 꿈 조각 6,480개",
+    "name": "오래된 꿈 6,480개",
     "amount": 6480,
     "price": 119000
   },
-  "event": null,
+  "event": {
+    "name": "심해, 방해 금지",
+    "ends": "2027-02-01",
+    "url": "https://operation-webstatic.hoyoverse.com/gacha_info/hkrpg/prod_official_asia/f4f49fe48ccee6a2dfc00a956c659dd16e01977f/ko-kr.json"
+  },
   "sources": [
     {
-      "what": "★5 캐릭터 기본 확률 0.600%, 90번째 보장, 보장을 포함한 종합 확률 1.600%, 픽업일 확률 50%, 픽업이 아니면 다음 ★5 캐릭터는 반드시 픽업, 1번에 성옥 160개",
-      "by": "게임 안 워프 화면의 [상세 보기]",
-      "url": null,
-      "read": null
-    },
-    {
-      "what": "90번 안에 ★5 캐릭터 보장, 그 ★5가 픽업일 확률 50%가 같은 숫자로 적혀 있음. 기본 확률과 종합 확률은 이 글에 없어 맞춰 보지 못함",
-      "by": "HoYoLAB 이용자 안내 글(게임사 글 아님)",
-      "url": "https://www.hoyolab.com/article/20093264",
+      "what": "★5 캐릭터 기본 확률 0.600%, 천장을 포함한 종합 확률 1.600%, 최대 90회 워프 시 ★5 캐릭터 확정. ★5가 나올 때 50%는 픽업 캐릭터, 나머지 50%는 이번 워프에서 얻을 수 있는 모든 ★5 캐릭터(안내문 목록 8명) 가운데 고르게. 픽업이 아니면 다음 ★5는 반드시 픽업. 픽업 ★5 캐릭터의 종합 확률 1.113%",
+      "by": "호요버스 서버의 「심해, 방해 금지」 캐릭터 이벤트 워프 확률 안내문(원문 자료)",
+      "url": "https://operation-webstatic.hoyoverse.com/gacha_info/hkrpg/prod_official_asia/f4f49fe48ccee6a2dfc00a956c659dd16e01977f/ko-kr.json",
       "read": "2026-12-31",
-      "check": true
+      "official": true
     },
     {
-      "what": "인앱 구매 항목당 최고 ₩119,000. 이 값을 6,480개 묶음 가격으로 봄",
-      "by": "구글 플레이 표시",
-      "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea&hl=ko&gl=KR",
-      "read": "2026-12-25"
+      "what": "오래된 꿈 6,480개 ￦119,000",
+      "by": "애플 앱 스토어(한국) 앱 내 구입 표시",
+      "url": "https://apps.apple.com/kr/app/id1599719154",
+      "read": "2026-12-31",
+      "official": true
+    },
+    {
+      "what": "워프 1번에 재화 160개, 오래된 꿈 1개가 그 재화 1개로 바뀐다는 것",
+      "by": "게임 안 화면에만 적혀 있는 값. 웹에 공개된 게임사 글(확률 안내문, 충전 센터, 고객센터 글)에서는 찾지 못해 직접 확인하지 못함",
+      "url": null,
+      "read": null,
+      "inGame": true
     }
   ],
-  "caveat": "기본 확률 0.600%, 90번째 보장, 종합 확률 1.600%는 게임사가 게임 안에 공개한 숫자. 보장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률에 맞도록 계산해 넣음. 게임 밖 안내 글로 다시 맞춰 본 숫자와 맞춰 보지 못한 숫자는 출처 줄에 따로 적음."
+  "caveat": "기본 확률 0.600%, 최대 90회, 종합 확률 1.600%는 게임사가 적어 둔 숫자. 천장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률 1.600%에 맞도록 계산해 넣음. 픽업일 확률은 50%에 나머지 50%의 8분의 1을 더한 56.25%로 넣음. 이렇게 넣으면 게임사가 적은 픽업 종합 확률 1.113%와 맞음."
 }

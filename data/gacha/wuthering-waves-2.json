@@ -2,42 +2,44 @@
   "slug": "wuthering-waves-2",
   "title": "명조: 워더링 웨이브",
   "banner": "캐릭터 이벤트 튜닝",
-  "top": "★5 공명자",
-  "want": "픽업 ★5 공명자 1명",
+  "top": "5성 캐릭터",
+  "want": "픽업 5성 캐릭터 1명",
   "baseRate": 0.008,
   "hardPity": 80,
   "overallRate": 0.018,
   "featuredRate": 0.5,
   "unit": {
-    "name": "별의 소리",
+    "name": "달빛",
     "perPull": 160
   },
   "pack": {
-    "name": "월석 6,480개",
+    "name": "달빛 6,480개",
     "amount": 6480,
     "price": 119000
   },
   "event": null,
   "sources": [
     {
-      "what": "★5 공명자 기본 확률 0.800%, 80번째 보장, 보장을 포함한 종합 확률 1.800%, 픽업일 확률 50%, 픽업이 아니면 다음 ★5 공명자는 반드시 픽업, 1번에 별의 소리 160개",
-      "by": "게임 안 튜닝 화면의 [상세]",
-      "url": null,
-      "read": null
-    },
-    {
-      "what": "★5 공명자 기본 확률 0.8%, 80번 안에 보장이 같은 숫자로 적혀 있음. 종합 확률은 이 글에 없어 맞춰 보지 못함",
-      "by": "BlueStacks 안내 글(게임사 글 아님)",
-      "url": "https://www.bluestacks.com/ko/blog/game-guides/wuthering-waves/ww-gacha-guide-ko.html",
+      "what": "캐릭터 이벤트 튜닝의 5성 캐릭터 기본 확률 0.80000%, 천장 시스템을 포함한 종합 확률 1.80000%, 최대 80회 튜닝 시 5성 캐릭터 최소 1개. 5성이 나올 때 50.00000% 확률로 5성 UP 캐릭터, 아니면 다음 5성은 반드시 5성 UP 캐릭터",
+      "by": "명조: 워더링 웨이브 공식 홈페이지 공지 「튜닝 상세정보」(2024년 5월 23일)",
+      "url": "https://wutheringwaves.kurogames.com/kr/main/news/detail/763",
       "read": "2026-12-31",
-      "check": true
+      "official": true
     },
     {
-      "what": "인앱 구매 항목당 최고 ₩119,000. 이 값을 6,480개 묶음 가격으로 봄",
-      "by": "구글 플레이 표시",
-      "url": "https://play.google.com/store/apps/details?id=com.kurogame.wutheringwaves.global&hl=ko&gl=KR",
-      "read": "2026-12-25"
+      "what": "달빛*6480 ￦119,000",
+      "by": "애플 앱 스토어(한국) 앱 내 구입 표시",
+      "url": "https://apps.apple.com/kr/app/id6475033368",
+      "read": "2026-12-31",
+      "official": true
+    },
+    {
+      "what": "튜닝 1번에 재화 160개, 달빛 1개가 그 재화 1개로 바뀐다는 것",
+      "by": "게임 안 화면에만 적혀 있는 값. 웹에 공개된 게임사 글(확률 안내문, 충전 센터, 고객센터 글)에서는 찾지 못해 직접 확인하지 못함",
+      "url": null,
+      "read": null,
+      "inGame": true
     }
   ],
-  "caveat": "기본 확률 0.800%, 80번째 보장, 종합 확률 1.800%는 게임사가 게임 안에 공개한 숫자. 보장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률에 맞도록 계산해 넣음. 게임 밖 안내 글로 다시 맞춰 본 숫자와 맞춰 보지 못한 숫자는 출처 줄에 따로 적음."
+  "caveat": "기본 확률 0.80000%, 최대 80회, 종합 확률 1.80000%는 게임사가 적어 둔 숫자. 천장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률 1.80000%에 맞도록 계산해 넣음."
 }

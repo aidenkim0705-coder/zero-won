@@ -1,7 +1,147 @@
 {
- "read": "2026-12-25",
- "what": "구글 플레이(한국) 앱 페이지에 표시된 '인앱 구매: 항목당 최저 ~ 최고' 값",
+ "read": "2026-12-31",
+ "what": "한국에서 연 구글 플레이 앱 페이지의 '인앱 구매: 항목당 ₩최저 - ₩최고' 표시. 페이지에는 비슷한 앱들의 가격대도 함께 실려 있어, 그 앱 자신의 정보 묶음(앱 꾸러미 이름이 들어 있는 묶음)에 적힌 값만 읽음. none은 인앱 구매 표시가 없는 앱",
  "apps": {
+  "block-blast-2": {
+   "id": "com.block.juggle",
+   "min": 7500,
+   "max": 75000,
+   "url": "https://play.google.com/store/apps/details?id=com.block.juggle&hl=ko&gl=KR"
+  },
+  "two-dots-2": {
+   "id": "com.weplaydots.twodotsandroid",
+   "min": 1200,
+   "max": 200000,
+   "url": "https://play.google.com/store/apps/details?id=com.weplaydots.twodotsandroid&hl=ko&gl=KR"
+  },
+  "세븐나이츠-리버스": {
+   "id": "com.netmarble.tskgb",
+   "min": 1500,
+   "max": 120000,
+   "url": "https://play.google.com/store/apps/details?id=com.netmarble.tskgb&hl=ko&gl=KR"
+  },
+  "블루-아카이브": {
+   "id": "com.nexon.bluearchive",
+   "min": 600,
+   "max": 99000,
+   "url": "https://play.google.com/store/apps/details?id=com.nexon.bluearchive&hl=ko&gl=KR"
+  },
+  "승리의-여신-니케": {
+   "id": "com.proximabeta.nikke",
+   "min": 1200,
+   "max": 150000,
+   "url": "https://play.google.com/store/apps/details?id=com.proximabeta.nikke&hl=ko&gl=KR"
+  },
+  "unciv-2": {
+   "id": "com.unciv.app",
+   "none": true,
+   "url": "https://play.google.com/store/apps/details?id=com.unciv.app&hl=ko&gl=KR"
+  },
+  "리그-오브-레전드-와일드-리프트": {
+   "id": "com.riotgames.league.wildrift",
+   "min": 3000,
+   "max": 149000,
+   "url": "https://play.google.com/store/apps/details?id=com.riotgames.league.wildrift&hl=ko&gl=KR"
+  },
+  "브롤스타즈": {
+   "id": "com.supercell.brawlstars",
+   "min": 500,
+   "max": 365000,
+   "url": "https://play.google.com/store/apps/details?id=com.supercell.brawlstars&hl=ko&gl=KR"
+  },
+  "stardew-valley-2": {
+   "id": "com.chucklefish.stardewvalley",
+   "none": true,
+   "url": "https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&hl=ko&gl=KR"
+  },
+  "mini-metro-2": {
+   "id": "nz.co.codepoint.minimetro",
+   "none": true,
+   "url": "https://play.google.com/store/apps/details?id=nz.co.codepoint.minimetro&hl=ko&gl=KR"
+  },
+  "오딘-발할라-라이징": {
+   "id": "com.kakaogames.odin",
+   "min": 2000,
+   "max": 198000,
+   "url": "https://play.google.com/store/apps/details?id=com.kakaogames.odin&hl=ko&gl=KR"
+  },
+  "pokémon-tcg-pocket-2": {
+   "id": "jp.pokemon.pokemontcgp",
+   "min": 1300,
+   "max": 130000,
+   "url": "https://play.google.com/store/apps/details?id=jp.pokemon.pokemontcgp&hl=ko&gl=KR"
+  },
+  "honkai-star-rail-2": {
+   "id": "com.HoYoverse.hkrpgoversea",
+   "min": 400,
+   "max": 119000,
+   "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea&hl=ko&gl=KR"
+  },
+  "wuthering-waves-2": {
+   "id": "com.kurogame.wutheringwaves.global",
+   "min": 1200,
+   "max": 119000,
+   "url": "https://play.google.com/store/apps/details?id=com.kurogame.wutheringwaves.global&hl=ko&gl=KR"
+  },
+  "vampire-survivors-2": {
+   "id": "com.poncle.vampiresurvivors",
+   "min": 1600,
+   "max": 4000,
+   "url": "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=ko&gl=KR"
+  },
+  "candy-crush-saga-2": {
+   "id": "com.king.candycrushsaga",
+   "min": 999,
+   "max": 229000,
+   "url": "https://play.google.com/store/apps/details?id=com.king.candycrushsaga&hl=ko&gl=KR"
+  },
+  "마비노기-모바일": {
+   "id": "com.nexon.devcat.mm",
+   "min": 1000,
+   "max": 99000,
+   "url": "https://play.google.com/store/apps/details?id=com.nexon.devcat.mm&hl=ko&gl=KR"
+  },
+  "zenless-zone-zero-2": {
+   "id": "com.HoYoverse.Nap",
+   "min": 1200,
+   "max": 119000,
+   "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.Nap&hl=ko&gl=KR"
+  },
+  "전략적-팀-전투": {
+   "id": "com.riotgames.league.teamfighttactics",
+   "min": 1200,
+   "max": 199000,
+   "url": "https://play.google.com/store/apps/details?id=com.riotgames.league.teamfighttactics&hl=ko&gl=KR"
+  },
+  "명일방주": {
+   "id": "com.YoStarKR.Arknights",
+   "min": 1200,
+   "max": 119000,
+   "url": "https://play.google.com/store/apps/details?id=com.YoStarKR.Arknights&hl=ko&gl=KR"
+  },
+  "헤이데이": {
+   "id": "com.supercell.hayday",
+   "min": 500,
+   "max": 365000,
+   "url": "https://play.google.com/store/apps/details?id=com.supercell.hayday&hl=ko&gl=KR"
+  },
+  "monument-valley-2-2": {
+   "id": "com.ustwo.monumentvalley2",
+   "none": true,
+   "url": "https://play.google.com/store/apps/details?id=com.ustwo.monumentvalley2&hl=ko&gl=KR"
+  },
+  "black-desert-mobile": {
+   "id": "com.pearlabyss.blackdesertm",
+   "min": 990,
+   "max": 308000,
+   "url": "https://play.google.com/store/apps/details?id=com.pearlabyss.blackdesertm&hl=ko&gl=KR"
+  },
+  "도깨비의-세계": {
+   "id": "com.kakaogames.dokkaebi",
+   "min": 1000,
+   "max": 99000,
+   "url": "https://play.google.com/store/apps/details?id=com.kakaogames.dokkaebi&hl=ko&gl=KR"
+  },
   "genshin-impact-2": {
    "id": "com.miHoYo.GenshinImpact",
    "min": 1200,
@@ -11,44 +151,14 @@
   "로열-매치": {
    "id": "com.dreamgames.royalmatch",
    "min": 900,
-   "max": 149000,
+   "max": 440000,
    "url": "https://play.google.com/store/apps/details?id=com.dreamgames.royalmatch&hl=ko&gl=KR"
   },
-  "honkai-star-rail-2": {
-   "id": "com.HoYoverse.hkrpgoversea",
-   "min": 400,
-   "max": 119000,
-   "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea&hl=ko&gl=KR"
-  },
-  "roblox-2": {
-   "id": "com.roblox.client",
-   "min": 750,
-   "max": 299000,
-   "url": "https://play.google.com/store/apps/details?id=com.roblox.client&hl=ko&gl=KR"
-  },
-  "block-blast-2": {
-   "id": "com.block.juggle",
-   "min": 7500,
-   "max": 75000,
-   "url": "https://play.google.com/store/apps/details?id=com.block.juggle&hl=ko&gl=KR"
-  },
-  "브롤스타즈": {
-   "id": "com.supercell.brawlstars",
-   "min": 2200,
-   "max": 130000,
-   "url": "https://play.google.com/store/apps/details?id=com.supercell.brawlstars&hl=ko&gl=KR"
-  },
-  "도깨비의-세계": {
-   "id": "com.kakaogames.dokkaebi",
-   "min": 1000,
-   "max": 99000,
-   "url": "https://play.google.com/store/apps/details?id=com.kakaogames.dokkaebi&hl=ko&gl=KR"
-  },
-  "제우스-오만의-신": {
-   "id": "com.com2us.es.android.google.kr.normal",
-   "min": 1100,
-   "max": 99000,
-   "url": "https://play.google.com/store/apps/details?id=com.com2us.es.android.google.kr.normal&hl=ko&gl=KR"
+  "뱀피르": {
+   "id": "com.netmarble.thered",
+   "min": 1500,
+   "max": 149000,
+   "url": "https://play.google.com/store/apps/details?id=com.netmarble.thered&hl=ko&gl=KR"
   },
   "리니지-m": {
    "id": "com.ncsoft.lineagem19",
@@ -56,35 +166,23 @@
    "max": 120000,
    "url": "https://play.google.com/store/apps/details?id=com.ncsoft.lineagem19&hl=ko&gl=KR"
   },
-  "vampire-survivors-2": {
-   "id": "com.poncle.vampiresurvivors",
-   "min": 1600,
-   "max": 4000,
-   "url": "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=ko&gl=KR"
+  "roblox-2": {
+   "id": "com.roblox.client",
+   "min": 750,
+   "max": 299000,
+   "url": "https://play.google.com/store/apps/details?id=com.roblox.client&hl=ko&gl=KR"
   },
-  "오딘-발할라-라이징": {
-   "id": "com.kakaogames.odin",
-   "min": 2000,
-   "max": 198000,
-   "url": "https://play.google.com/store/apps/details?id=com.kakaogames.odin&hl=ko&gl=KR"
+  "제우스-오만의-신": {
+   "id": "com.com2us.es.android.google.kr.normal",
+   "min": 1100,
+   "max": 99000,
+   "url": "https://play.google.com/store/apps/details?id=com.com2us.es.android.google.kr.normal&hl=ko&gl=KR"
   },
   "왕자영요": {
    "id": "com.levelinfinite.sgameGlobal",
    "min": 200,
    "max": 144000,
    "url": "https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal&hl=ko&gl=KR"
-  },
-  "wuthering-waves-2": {
-   "id": "com.kurogame.wutheringwaves.global",
-   "min": 1200,
-   "max": 119000,
-   "url": "https://play.google.com/store/apps/details?id=com.kurogame.wutheringwaves.global&hl=ko&gl=KR"
-  },
-  "명일방주": {
-   "id": "com.YoStarKR.Arknights",
-   "min": 1200,
-   "max": 119000,
-   "url": "https://play.google.com/store/apps/details?id=com.YoStarKR.Arknights&hl=ko&gl=KR"
   },
   "marvel-snap-2": {
    "id": "com.nvsgames.snap",
@@ -112,27 +210,15 @@
   },
   "화이트아웃-서바이벌": {
    "id": "com.gof.global",
-   "min": 100,
-   "max": 45000,
+   "min": 1500,
+   "max": 150000,
    "url": "https://play.google.com/store/apps/details?id=com.gof.global&hl=ko&gl=KR"
-  },
-  "zenless-zone-zero-2": {
-   "id": "com.HoYoverse.Nap",
-   "min": 1200,
-   "max": 119000,
-   "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.Nap&hl=ko&gl=KR"
   },
   "실버-팰리스": {
    "id": "com.elementagames.silverpalace.google",
    "min": 1200,
    "max": 130000,
    "url": "https://play.google.com/store/apps/details?id=com.elementagames.silverpalace.google&hl=ko&gl=KR"
-  },
-  "마비노기-모바일": {
-   "id": "com.nexon.devcat.mm",
-   "min": 1000,
-   "max": 99000,
-   "url": "https://play.google.com/store/apps/details?id=com.nexon.devcat.mm&hl=ko&gl=KR"
   },
   "monopoly-go-2": {
    "id": "com.scopely.monopolygo",
@@ -170,12 +256,6 @@
    "max": 365000,
    "url": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=ko&gl=KR"
   },
-  "stardew-valley-2": {
-   "id": "com.chucklefish.stardewvalley",
-   "min": 999,
-   "max": 77200,
-   "url": "https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&hl=ko&gl=KR"
-  },
   "call-of-duty-mobile-2": {
    "id": "com.tencent.tmgp.kr.codm",
    "min": 1200,
@@ -188,23 +268,17 @@
    "max": 160000,
    "url": "https://play.google.com/store/apps/details?id=com.mergegames.gossipharbor&hl=ko&gl=KR"
   },
-  "black-desert-mobile": {
-   "id": "com.pearlabyss.blackdesertm",
-   "min": 990,
+  "에픽세븐": {
+   "id": "com.stove.epic7.google",
+   "min": 1100,
    "max": 110000,
-   "url": "https://play.google.com/store/apps/details?id=com.pearlabyss.blackdesertm&hl=ko&gl=KR"
+   "url": "https://play.google.com/store/apps/details?id=com.stove.epic7.google&hl=ko&gl=KR"
   },
-  "블루-아카이브": {
-   "id": "com.nexon.bluearchive",
-   "min": 600,
-   "max": 99000,
-   "url": "https://play.google.com/store/apps/details?id=com.nexon.bluearchive&hl=ko&gl=KR"
-  },
-  "승리의-여신-니케": {
-   "id": "com.proximabeta.nikke",
-   "min": 1200,
-   "max": 150000,
-   "url": "https://play.google.com/store/apps/details?id=com.proximabeta.nikke&hl=ko&gl=KR"
+  "탑-로드": {
+   "id": "com.gamespark.topking.gp",
+   "min": 1500,
+   "max": 149000,
+   "url": "https://play.google.com/store/apps/details?id=com.gamespark.topking.gp&hl=ko&gl=KR"
   }
  }
 }

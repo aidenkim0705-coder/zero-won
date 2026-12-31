@@ -103,6 +103,8 @@ await page.click('#ask');
 flow['AI에게 되물을 문장이 복사됨'] = /확률이 몇 %/.test(await page.evaluate(() => navigator.clipboard.readText()));
 await page.fill('#pk-price', '99000');
 flow['내 결제창 가격으로 다시 계산'] = (await page.textContent('#per')) !== '2,938';
+const perBefore = await page.textContent('#per'); await page.fill('#pk-per', '80');
+flow['뽑기 1번에 드는 개수를 바꾸면 다시 계산'] = (await page.textContent('#per')) !== perBefore;
 await page.reload({ waitUntil: 'load' });
 flow['다시 열어도 장부가 남음'] = /지난번/.test(await page.textContent('#ledger-body')) && /영수증 1장/.test(await page.textContent('#mini-led'));
 await page.goto(origin + BASE + custom.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'load' });

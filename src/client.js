@@ -234,15 +234,16 @@
 
   // ---------- 내 결제창 가격(확률표가 있는 게임) ----------
   function readPack() {
-    var p = num('#pk-price'), a = num('#pk-amount');
-    if (!(p > 0) || !(a > 0)) { say('가격과 개수는 0보다 큰 숫자로 넣어야 계산됨.'); return; }
-    pack = { price: p, amount: a }; say('');
+    var p = num('#pk-price'), a = num('#pk-amount'), k = num('#pk-per');
+    if (!(p > 0) || !(a > 0) || !(k > 0)) { say('가격과 개수는 0보다 큰 숫자로 넣어야 계산됨.'); return; }
+    pack = { price: p, amount: a }; rule.unit.perPull = k; say('');
     $('#per').textContent = won(perPull());
     if (started) drawReceipt(); else $('#sample-cost').textContent = won(D.sampleN * perPull());
     drawBudget();
   }
   on('#pk-price', 'input', readPack);
   on('#pk-amount', 'input', readPack);
+  on('#pk-per', 'input', readPack);
 
   // ---------- 내가 넣은 숫자로 돌리기(확률표가 없는 게임) ----------
   function readCustom(quiet) {

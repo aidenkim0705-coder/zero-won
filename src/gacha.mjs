@@ -20,7 +20,8 @@ export function seedOf(text) {
 // 회차별 최고 등급 확률 p[1..H].
 // 공개된 것은 기본 확률, H번째 보장, 보장을 포함한 종합 확률 세 가지뿐이고
 // 보장 직전에 확률이 오르는 구간은 공개되지 않음. 그래서 그 구간이 S번째부터 H번째까지
-// 고르게 오른다고 두고, 종합 확률이 공개값과 가장 가까워지는 S를 찾아 씀.
+// 고르게 오른다고 두고, 종합 확률이 공개값과 정확히 같아지도록 S를 찾음
+// (S는 정수라 딱 맞지 않으므로, 공개값을 사이에 둔 이웃한 두 곡선을 섞어 맞춤).
 // 종합 확률이 없는 규칙은 기본 확률과 H번째 보장만으로 계산.
 export function rates(rule) {
   if (rule._p) return rule._p;
@@ -31,12 +32,21 @@ export function rates(rule) {
     return p;
   };
   const meanOf = (p) => { let alive = 1, m = 0; for (let n = 1; n <= H; n++) { m += n * alive * p[n]; alive *= 1 - p[n]; } return m; };
+  const rateOf = (p) => 1 / meanOf(p);
   let best = build(H), start = H;
   if (rule.overallRate) {
-    let gap = Infinity;
-    for (let S = 2; S <= H; S++) {
-      const p = build(S), g = Math.abs(1 / meanOf(p) - rule.overallRate);
-      if (g < gap) { gap = g; best = p; start = S; }
+    const t = rule.overallRate;
+    // S가 늦을수록 종합 확률이 낮아짐: 공개값 이상인 가장 늦은 S를 찾음
+    let S = 0;
+    for (let k = 2; k <= H; k++) if (rateOf(build(k)) >= t) S = k;
+    if (!S) { best = build(2); start = 2; }
+    else if (S === H) { best = build(H); start = H; }
+    else {
+      const hi = build(S), lo = build(S + 1);
+      const mix = (w) => hi.map((v, n) => w * v + (1 - w) * lo[n]);
+      let a = 0, z = 1;
+      for (let i = 0; i < 50; i++) { const w = (a + z) / 2; if (rateOf(mix(w)) >= t) z = w; else a = w; }
+      best = mix(z); start = S;
     }
   }
   Object.defineProperty(rule, '_p', { value: best, enumerable: false });
