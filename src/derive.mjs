@@ -22,6 +22,8 @@ const cat = existsSync(join(RAW, '_category.json')) ? JSON.parse(readFileSync(jo
 writeFileSync(join(ROOT, 'data/derived.json'), JSON.stringify({
   category: { key: cat.key, name: cat.name },
   ...latest,
+  // 바로 앞 주에 3편 이상 나온 게임: 이번 주에 새로 들어온 게임과 빠진 게임을 말하는 데 씀
+  prev: weeks.length > 1 ? { week: weeks[weeks.length - 2], games: analyze(load(weeks[weeks.length - 2]), { minAnswers: 3, names }).games.map((g) => ({ slug: g.slug, name: g.name, answers: g.answers })) } : null,
   // 여러 주를 합쳐 센 값: '세어 보니'의 큰 숫자에 씀
   allWeeks: { weeks: all.weeks, totals: all.totals, byModel: all.byModel, byWeek: weeks.map((w) => ({ week: w, ...analyze(load(w), { names }).totals })), evidence: { odds: all.evidence.odds.slice(0, 5), won: all.evidence.won.slice(0, 5), pity: all.evidence.pity.slice(0, 5), revenue: all.evidence.revenue.slice(0, 5) }, questions: all.questions.length },
 }, null, 1));

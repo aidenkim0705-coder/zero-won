@@ -286,6 +286,14 @@ const BW = D.allWeeks?.byWeek || [];
 const weekRows = () => BW.map((w) => `${md(w.week)} 주 ${w.answers}편: 뽑기 ${w.gacha}, 번 돈 ${w.revenue || 0}${w.odds + w.won > 0 ? `, 확률 ${w.odds}, 낼 돈 ${w.won}` : ''}`);
 const weekLead = () => { const n = BW.filter((w) => w.odds + w.won > 0).length; return n ? `주마다 따로 세면 확률이나 낼 돈을 숫자로 말한 답이 나온 주는 ${BW.length}주 가운데 ${n}주.` : `주마다 따로 세어도 같음. 확률 숫자와 낼 돈 숫자는 ${BW.length}주 모두 0편.`; };
 
+// 바로 앞 주와 견줌: 새로 들어온 게임과 빠진 게임
+const weekDiff = () => {
+  if (!D.prev) return null;
+  const now = new Set(D.games.map((g) => g.slug)), was = new Set(D.prev.games.map((g) => g.slug));
+  return { week: D.prev.week, before: D.prev.games.length, inn: D.games.filter((g) => !was.has(g.slug)), out: D.prev.games.filter((g) => !now.has(g.slug)) };
+};
+const diffText = (d) => `바로 앞 측정(${md(d.week)} 주)에는 AI 답 3편 이상에 나온 게임이 ${d.before}개, 이번 주는 ${D.games.length}개. 새로 들어온 게임 ${d.inn.length}개${d.inn.length ? `(${d.inn.map((g) => g.name).join(', ')})` : ''}, 빠진 게임 ${d.out.length}개${d.out.length ? `(${d.out.map((g) => g.name).join(', ')})` : ''}.`;
+
 // 스토어 표시를 읽어 둔 게임만 세어 말함(새 주에 처음 나온 게임은 아직 읽지 않았을 수 있음)
 const storeLead = (n) => n === D.games.length ? `AI 답 3편 이상에 나온 게임 ${n}개는` : `AI 답 3편 이상에 나온 게임 ${D.games.length}개 가운데 스토어 표시를 읽어 둔 ${n}개는`;
 
@@ -301,6 +309,7 @@ function foundSection() {
 <ol class="found">
 <li>모바일 게임 질문 ${D.questions.length}개에 AI 6곳이 한 답 <b>${t.answers}</b>편 가운데 과금이나 결제라는 말이 나온 답은 <b>${t.pay}</b>편(‘무과금으로 된다’ 포함), 뽑기를 말한 답은 <b>${t.gacha}</b>편. 확률을 숫자로 말한 답은 <b>${t.odds}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${t.won}</b>편.${t.revenue ? ` 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${t.revenue}</b>편.` : ''} <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>
 ${D.allWeeks && D.allWeeks.weeks.length > 1 ? (() => { const a = D.allWeeks, e = a.evidence.odds[0] || a.evidence.won[0], r = (a.evidence.revenue || [])[0]; return `<li>${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주 치 답 <b>${a.totals.answers}</b>편으로 넓혀 세면 뽑기를 말한 답 <b>${a.totals.gacha}</b>편, 확률을 숫자로 말한 답 <b>${a.totals.odds}</b>편, 얼마가 드는지 숫자로 말한 답 <b>${a.totals.won}</b>편.${e ? ` 숫자를 말한 답의 한 줄: “${esc(e.text)}” <span class="src">${esc(e.model)}, ${weekLabel(e.week)}</span> ${src(grQ(e.q), 'GenRank.com 원문')}` : ''} ${src(grC(), 'GenRank.com 모바일 게임')}</li>${a.totals.revenue ? `\n<li>같은 ${a.totals.answers}편 가운데 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${a.totals.revenue}</b>편. 게임이 얼마를 벌었는지는 말하고, 내가 얼마를 내게 되는지는 말하지 않음.${r ? ` 한 줄: “${esc(r.text)}” <span class="src">${esc(r.model)}, ${weekLabel(r.week)}</span> ${src(grQ(r.q), 'GenRank.com 원문')}` : ''}</li>` : ''}`; })() : ''}
+${weekDiff() ? `<li>${esc(diffText(weekDiff()))} 일요일 측정마다 이 목록이 바뀜. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
 ${BW.length > 1 ? `<li>${weekLead()}<ul class="weeks">${weekRows().map((r) => `<li>${esc(r)}</li>`).join('')}</ul><span class="src">주별 측정</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
 ${MODEL_LINE ? `<li>${esc(MODEL_LINE)} 확률이나 금액을 숫자로 말한 곳은 그 가운데에도 ${D.allWeeks.totals.odds + D.allWeeks.totals.won ? '드묾' : '없음'}. <span class="src">${weekLabel(D.allWeeks.weeks[0])}부터 ${WL}까지</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
 ${(() => { const sum = MACHINES.reduce((a, m) => a + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0); const n = MACHINES.reduce((a, m) => a + m.answers, 0); const w = MACHINES.reduce((a, m) => a + (m.lineWon || 0), 0); return MACHINES.length > 1 ? `<li>이번 주 AI가 추천한 게임 가운데 확률표를 옮겨 둔 ${MACHINES.length}개(${MACHINES.map((m) => `<a href="${m === HOME ? url() : gUrl(m.slug)}">${esc(RULES[m.slug].title)}</a>`).join(', ')})에서 픽업을 하나씩 뽑으면 평균 합계 <b>${won(sum)}</b>원. 이 게임들을 추천한 답 ${n}편 가운데 금액을 말한 답은 <b>${w}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''; })()}
@@ -470,6 +479,7 @@ function readmeGen() {
       (a ? ` ${a.weeks.length}주 치 ${a.totals.answers}편으로 넓혀도 확률을 숫자로 말한 답은 ${a.totals.odds}편, 드는 돈을 숫자로 말한 답은 ${a.totals.won}편인데, 게임이 번 돈(매출)을 숫자로 말한 답은 ${a.totals.revenue || 0}편.` : '') +
       (MODEL_LINE ? ` ${MODEL_LINE}` : '') +
       (BW.length > 1 ? ` ${weekLead()} ${weekRows().join(' / ')}.` : '') +
+      (weekDiff() ? ` ${diffText(weekDiff())}` : '') +
       ' 이 사이트는 그 빈칸(확률과 금액)을 직접 돌려서 보게 함.',
   ].join('\n');
   const home = readFileSync(join(OUT, 'index.html'), 'utf8');
