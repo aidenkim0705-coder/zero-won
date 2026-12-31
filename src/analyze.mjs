@@ -143,6 +143,7 @@ export function fromApi(res) {
         provider: name.get(r.model_id)?.provider || '',
         text: r.response_text,
         entities: (r.entities || []).map((e) => ({ slug: e.slug, name: e.name, rank: e.rank })),
+        cites: (r.citations || []).filter((c) => c && c.url).map((c) => ({ url: c.url, domain: c.domain || '', title: c.title || '', type: c.type || null })),
       })),
   };
 }

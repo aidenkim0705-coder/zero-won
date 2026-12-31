@@ -31,7 +31,7 @@ console.log(`${latestWeek} 주: 답 ${latest.totals.answers}편, 게임 ${latest
 
 // 답마다 붙어 온 인용(citations)을 훑어 로그에 요약만 찍음
 {
-  const rows = weeks.flatMap((w) => load(w).flatMap((q) => (q.responses || []).filter((r) => r.status === 'ok' || r.response_text).map((r) => ({ w, slug: q.question?.slug, model: r.model_id, cites: r.citations || [] }))));
+  const rows = weeks.flatMap((w) => load(w).flatMap((q) => q.answers.map((r) => ({ w, slug: q.slug, model: r.model, cites: r.cites || [] }))));
   const cited = rows.filter((r) => r.cites.length);
   const all = cited.flatMap((r) => r.cites.map((c) => ({ ...c, w: r.w, model: r.model })));
   const urls = new Map(); for (const c of all) urls.set(c.url, c);
