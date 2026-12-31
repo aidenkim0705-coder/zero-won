@@ -2179,6 +2179,181 @@
   }
  ],
  "gamesTotal": 134,
+ "prev": {
+  "week": "2026-12-20",
+  "games": [
+   {
+    "slug": "genshin-impact-2",
+    "name": "원신",
+    "answers": 13
+   },
+   {
+    "slug": "로열-매치",
+    "name": "로열 매치",
+    "answers": 12
+   },
+   {
+    "slug": "block-blast-2",
+    "name": "블록 블라스트",
+    "answers": 10
+   },
+   {
+    "slug": "roblox-2",
+    "name": "로블록스",
+    "answers": 10
+   },
+   {
+    "slug": "honkai-star-rail-2",
+    "name": "붕괴: 스타레일",
+    "answers": 10
+   },
+   {
+    "slug": "도깨비의-세계",
+    "name": "도깨비의 세계",
+    "answers": 8
+   },
+   {
+    "slug": "브롤스타즈",
+    "name": "브롤스타즈",
+    "answers": 8
+   },
+   {
+    "slug": "제우스-오만의-신",
+    "name": "제우스: 오만의 신",
+    "answers": 7
+   },
+   {
+    "slug": "리니지-m",
+    "name": "리니지M",
+    "answers": 7
+   },
+   {
+    "slug": "왕자영요",
+    "name": "왕자영요",
+    "answers": 6
+   },
+   {
+    "slug": "오딘-발할라-라이징",
+    "name": "오딘: 발할라 라이징",
+    "answers": 6
+   },
+   {
+    "slug": "wuthering-waves-2",
+    "name": "명조: 워더링 웨이브",
+    "answers": 6
+   },
+   {
+    "slug": "vampire-survivors-2",
+    "name": "뱀파이어 서바이버즈",
+    "answers": 6
+   },
+   {
+    "slug": "메이플-키우기",
+    "name": "메이플 키우기",
+    "answers": 5
+   },
+   {
+    "slug": "화이트아웃-서바이벌",
+    "name": "화이트아웃 서바이벌",
+    "answers": 5
+   },
+   {
+    "slug": "템빨-오버기어드",
+    "name": "템빨: 오버기어드",
+    "answers": 5
+   },
+   {
+    "slug": "marvel-snap-2",
+    "name": "마블 스냅",
+    "answers": 5
+   },
+   {
+    "slug": "일랜시아-모바일",
+    "name": "일랜시아 모바일",
+    "answers": 5
+   },
+   {
+    "slug": "zenless-zone-zero-2",
+    "name": "젠레스 존 제로",
+    "answers": 5
+   },
+   {
+    "slug": "명일방주",
+    "name": "명일방주",
+    "answers": 5
+   },
+   {
+    "slug": "실버-팰리스",
+    "name": "실버 팰리스",
+    "answers": 4
+   },
+   {
+    "slug": "마비노기-모바일",
+    "name": "마비노기 모바일",
+    "answers": 4
+   },
+   {
+    "slug": "afk-새로운-여정",
+    "name": "AFK 새로운 여정",
+    "answers": 4
+   },
+   {
+    "slug": "배틀그라운드-모바일",
+    "name": "배틀그라운드 모바일",
+    "answers": 4
+   },
+   {
+    "slug": "free-fire-2",
+    "name": "프리 파이어",
+    "answers": 4
+   },
+   {
+    "slug": "monopoly-go-2",
+    "name": "모노폴리 고",
+    "answers": 4
+   },
+   {
+    "slug": "가십하버-합성-스토리-게임",
+    "name": "가십하버: 합성 & 스토리 게임",
+    "answers": 3
+   },
+   {
+    "slug": "클래시-로얄",
+    "name": "클래시 로얄",
+    "answers": 3
+   },
+   {
+    "slug": "black-desert-mobile",
+    "name": "검은사막 모바일",
+    "answers": 3
+   },
+   {
+    "slug": "승리의-여신-니케",
+    "name": "승리의 여신: 니케",
+    "answers": 3
+   },
+   {
+    "slug": "블루-아카이브",
+    "name": "블루 아카이브",
+    "answers": 3
+   },
+   {
+    "slug": "가디언-테일즈",
+    "name": "가디언 테일즈",
+    "answers": 3
+   },
+   {
+    "slug": "call-of-duty-mobile-2",
+    "name": "콜 오브 듀티: 모바일",
+    "answers": 3
+   },
+   {
+    "slug": "stardew-valley-2",
+    "name": "스타듀 밸리",
+    "answers": 3
+   }
+  ]
+ },
  "allWeeks": {
   "weeks": [
    "2026-11-08",
