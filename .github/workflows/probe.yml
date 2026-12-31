@@ -1,0 +1,26 @@
+name: API 응답 모양 보기 (개발용)
+
+# 손으로만 돌림. 응답의 키 이름과 첫 항목만 찍고, 저장하거나 배포하지 않음.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: 볼 경로들(빈칸으로 나눔)
+        default: '/docs.md'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 경로를 불러 모양 보기
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          PATHS: ${{ inputs.paths }}
+        run: node src/probe.mjs
