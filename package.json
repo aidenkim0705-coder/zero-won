@@ -8,12 +8,13 @@
   "engines": { "node": ">=22.9" },
   "scripts": {
     "fetch": "node --env-file-if-exists=.env src/fetch.mjs",
+    "sources": "node src/sources.mjs",
     "derive": "node src/derive.mjs",
     "build": "node src/build.mjs",
     "og": "node src/og.mjs",
     "start": "node src/serve.mjs",
     "test": "node test/phone.mjs",
-    "week": "npm run fetch && npm run derive && npm run build && npm run og"
+    "week": "npm run fetch && npm run sources && npm run derive && npm run build && npm run og"
   },
   "devDependencies": {
     "playwright": "1.63.0"

@@ -48,6 +48,8 @@ jobs:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
           WEEKS: ${{ inputs.weeks || '8' }}
         run: npm run fetch
+      - name: AI가 인용한 글을 한 번씩 열어 확률·가격 숫자가 있는지 세기
+        run: npm run sources
       - name: 답 원문 세기
         run: npm run derive
       - name: 페이지 만들기
@@ -60,10 +62,10 @@ jobs:
         run: npm test
       - name: 센 결과를 저장소에 남기기
         run: |
-          if ! git diff --quiet data/derived.json README.md; then
+          if [ -n "$(git status --porcelain data/derived.json data/sources.json README.md)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/derived.json docs/measure.json README.md
+            git add data/derived.json data/sources.json docs/measure.json README.md
             git commit -m "새 주 자료 반영: $(node -p "require('./data/derived.json').week") 주"
             git push
           fi
