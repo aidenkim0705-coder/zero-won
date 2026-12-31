@@ -3,6 +3,7 @@
 // "AI는 숫자를 말하지 않았는데, AI가 읽은 글에는 있었나"를 보려는 것.
 // 글 내용은 저장하지 않음. 글마다 "열었나, 어떤 숫자가 있었나"만 data/raw/_pages.json(캐시)에 남기고
 // 세어 본 결과를 data/sources.json으로 냄. 글 하나에 요청은 한 번, 같은 사이트는 한 줄로 천천히.
+// 사이트의 robots.txt가 막아 둔 주소는 열지 않고 '막아 둔 글'로만 셈.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,7 @@ const PLAYPRICE = /₩\s?([\d,]{3,})\s?[~\-–]\s?₩\s?([\d,]{3,})/;
 export const toText = (html) => html
   .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
   .replace(/<[^>]+>/g, ' ')
-  .replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#37;|&percnt;/g, '%')
+  .replace(/&nbsp;|&#160;/g, ' ').replace(/&#(\d{2,5});/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#37;|&percnt;/g, '%')
   .replace(/\s+/g, ' ');
 
 // 글 하나를 읽고 남길 것: 뽑기 이야기 곁에 적힌 확률·천장 숫자, 그 숫자 가까이에 이름이 나온 게임
@@ -57,6 +58,39 @@ async function capped(res, cap = 2_000_000) {
   try { return new TextDecoder(/euc-kr|ks_c_5601|cp949/i.test(cs) ? 'euc-kr' : 'utf-8').decode(buf); } catch { return buf.toString('utf8'); }
 }
 
+// ---------- robots.txt ----------
+const UA = 'Mozilla/5.0 (compatible; link-reader/1.0)';
+export function rulesFor(txt) {
+  const groups = []; let cur = null, wasAgent = false;
+  for (const raw of txt.split(/\r?\n/)) {
+    const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(raw.replace(/#.*/, '').trim()); if (!m) continue;
+    const k = m[1].toLowerCase(), v = m[2].trim();
+    if (k === 'user-agent') { if (!wasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); } cur.agents.push(v.toLowerCase()); wasAgent = true; }
+    else { wasAgent = false; if (cur && (k === 'allow' || k === 'disallow') && v) cur.rules.push({ allow: k === 'allow', path: v }); }
+  }
+  const mine = groups.filter((g) => g.agents.includes('link-reader'));
+  return (mine.length ? mine : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.rules);
+}
+export function permits(rules, path) {
+  let best = null;
+  for (const r of rules) {
+    const end = r.path.endsWith('$'), body = end ? r.path.slice(0, -1) : r.path;
+    const re = new RegExp('^' + body.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + (end ? '$' : ''));
+    if (re.test(path) && (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow))) best = r;
+  }
+  return !best || best.allow;
+}
+const robots = new Map();
+async function allowed(u) {
+  if (!robots.has(u.origin)) robots.set(u.origin, (async () => {
+    try {
+      const res = await fetch(u.origin + '/robots.txt', { signal: AbortSignal.timeout(7000), headers: { 'User-Agent': UA } });
+      return res.ok ? rulesFor(await capped(res, 300000)) : [];
+    } catch { return []; }
+  })());
+  return permits(await robots.get(u.origin), u.pathname + u.search);
+}
+
 const target = (url) => {
   const u = new URL(url);
   if (/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(u.hostname)) return null; // 영상은 글로 읽을 수 없음
@@ -68,15 +102,16 @@ const target = (url) => {
 async function open(url, games) {
   let u; try { u = target(url); } catch { return { k: 'fail', s: 'url' }; }
   if (!u) return { k: 'video' };
+  if (!(await allowed(u))) return { k: 'robots' };
   try {
-    const res = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; link-reader/1.0)', 'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.5', Accept: 'text/html,text/plain;q=0.8' } });
+    const res = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(12000), headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.5', Accept: 'text/html,text/plain;q=0.8' } });
     if (!res.ok) return { k: 'fail', s: res.status };
     if (!/html|text\/plain/i.test(res.headers.get('content-type') || '')) return { k: 'fail', s: 'type' };
     const html = await capped(res);
     const text = toText(html);
     if (text.length < 200) return { k: 'fail', s: 'empty' };
     const r = { k: 'ok', ...scan(text, games) };
-    if (u.hostname === 'play.google.com') { const m = PLAYPRICE.exec(html); const id = u.searchParams.get('id'); r.play = m ? { id, min: +m[1].replace(/,/g, ''), max: +m[2].replace(/,/g, '') } : { id }; }
+    if (u.hostname === 'play.google.com' && u.pathname === '/store/apps/details') { const m = PLAYPRICE.exec(html); const id = u.searchParams.get('id'); r.play = m ? { id, min: +m[1].replace(/,/g, ''), max: +m[2].replace(/,/g, '') } : { id }; }
     return r;
   } catch (e) { return { k: 'fail', s: e.name === 'TimeoutError' ? 'slow' : 'net' }; }
 }
@@ -97,15 +132,15 @@ async function main() {
     for (const e of a.entities) if (!dict.has(e.slug)) dict.set(e.slug, e.name);
     for (const c of a.cites || []) {
       cites++;
-      const x = urls.get(c.url) || { url: c.url, domain: c.domain, title: c.title, type: c.type, answers: 0, models: new Set(), weeks: new Set(), q: new Set() };
-      x.answers++; x.models.add(a.model); x.weeks.add(w); x.q.add(q.slug); urls.set(c.url, x);
+      const x = urls.get(c.url) || { url: c.url, domain: c.domain, title: c.title, type: c.type, by: new Set(), models: new Set(), weeks: new Set(), q: new Set() };
+      x.by.add(`${w}|${q.slug}|${a.model}`); x.models.add(a.model); x.weeks.add(w); x.q.add(q.slug); urls.set(c.url, x);
     }
   }
   const games = [...dict].map(([slug, name]) => ({ slug, name: extra[slug]?.name || name, names: [...new Set([extra[slug]?.name, name, ...(extra[slug]?.aliases || [])].filter((n) => n && n.length >= 2))] }));
 
   const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
   const today = new Date().toISOString().slice(0, 10);
-  const stale = (r) => !r || (r.k === 'fail' && r.at < new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10));
+  const stale = (r) => !r || r.v !== 2 || (r.k === 'fail' && r.at < new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10));
   const todo = [...urls.keys()].filter((u) => stale(cache[u]));
   const hosts = new Map(); for (const u of todo) { let h = 'x'; try { h = new URL(u).hostname; } catch {} (hosts.get(h) || hosts.set(h, []).get(h)).push(u); }
   const until = Date.now() + BUDGET; let done = 0;
@@ -113,18 +148,18 @@ async function main() {
   await Promise.all(Array.from({ length: 8 }, async () => {
     for (let lane; (lane = lanes.shift());) for (const u of lane) {
       if (Date.now() > until) return;
-      cache[u] = { ...(await open(u, games)), at: today }; done++;
+      cache[u] = { ...(await open(u, games)), at: today, v: 2 }; done++;
       await sleep(350);
     }
   }));
   writeFileSync(CACHE, JSON.stringify(cache));
 
   // 세기
-  const rows = [...urls.values()].map((x) => ({ ...x, r: cache[x.url] }));
+  const rows = [...urls.values()].map((x) => ({ ...x, answers: x.by.size, r: cache[x.url] }));
   const tally = (list) => {
     const ok = list.filter((x) => x.r?.k === 'ok');
     return {
-      urls: list.length, opened: ok.length, video: list.filter((x) => x.r?.k === 'video').length, failed: list.filter((x) => x.r?.k === 'fail').length, pending: list.filter((x) => !x.r).length,
+      urls: list.length, opened: ok.length, video: list.filter((x) => x.r?.k === 'video').length, failed: list.filter((x) => x.r?.k === 'fail').length, robots: list.filter((x) => x.r?.k === 'robots').length, pending: list.filter((x) => !x.r).length,
       titleRevenue: list.filter((x) => /매출|수익|순위|랭킹|revenue|grossing|ranking/i.test(x.title || '')).length,
       titleOdds: list.filter((x) => /확률|천장|가챠|뽑기|픽업|pity|gacha/i.test(x.title || '')).length,
       odds: ok.filter((x) => x.r.odds).length, pity: ok.filter((x) => x.r.pity).length, price: ok.filter((x) => x.r.price).length, revenue: ok.filter((x) => x.r.rev).length,
@@ -140,18 +175,18 @@ async function main() {
     byGame[g.slug] = { pages: mine.length, odds: mine.filter((x) => x.r.games[g.slug].odds).length, pity: mine.filter((x) => x.r.games[g.slug].pity).length, list: mine.sort((a, b) => score(b) - score(a) || b.answers - a.answers).slice(0, 5).map((x) => slim(x, g.slug)) };
   }
   // 구글 플레이: AI가 인용한 스토어 페이지에 적힌 인앱 구매 가격대
-  const playRows = rows.filter((x) => { try { return new URL(x.url).hostname === 'play.google.com'; } catch { return false; } });
+  const playRows = rows.filter((x) => { try { const u = new URL(x.url); return u.hostname === 'play.google.com' && u.pathname === '/store/apps/details'; } catch { return false; } });
   const apps = {};
   for (const x of playRows) {
     const p = x.r?.play; if (!p?.max) continue;
-    const g = games.find((g) => g.names.some((n) => (x.title || '').includes(n)));
+    const g = games.map((g) => ({ g, n: Math.max(0, ...g.names.filter((n) => (x.title || '').includes(n)).map((n) => n.length)) })).filter((m) => m.n).sort((a, b) => b.n - a.n)[0]?.g;
     if (g && !apps[g.slug]) apps[g.slug] = { id: p.id, min: p.min, max: p.max, url: `https://play.google.com/store/apps/details?id=${p.id}&hl=ko&gl=KR`, read: x.r.at, answers: x.answers };
   }
   const domains = Object.entries(rows.reduce((m, x) => { (m[x.domain] ||= { urls: 0, answers: 0 }); m[x.domain].urls++; m[x.domain].answers += x.answers; return m; }, {})).sort((a, b) => b[1].urls - a[1].urls).slice(0, 12).map(([domain, v]) => ({ domain, ...v }));
   const out = {
     read: okRows.map((x) => x.r.at).sort().pop() || today, weeks: [weeks[0], latest], answers, cited, cites,
     all: tally(rows), latest: { week: latest, ...tally(rows.filter((x) => x.weeks.has(latest))) },
-    play: { cited: playRows.length, read: playRows.filter((x) => x.r?.play?.max).length, answers: playRows.reduce((n, x) => n + x.answers, 0), apps },
+    play: { cited: playRows.length, read: playRows.filter((x) => x.r?.play?.max).length, answers: new Set(playRows.filter((x) => x.r?.play?.max).flatMap((x) => [...x.by])).size, apps },
     domains,
     oddsPages: okRows.filter((x) => x.r.odds).sort((a, b) => b.answers - a.answers).slice(0, 8).map((x) => slim(x)),
     games: byGame,
@@ -159,7 +194,8 @@ async function main() {
   writeFileSync(OUT, JSON.stringify(out, null, 1));
   const A = out.all;
   console.log(`인용: 답 ${answers}편 중 ${cited}편에 인용 ${cites}건, 서로 다른 글 ${A.urls}개. 이번에 연 글 ${done}개.`);
-  console.log(`읽은 글 ${A.opened}개, 영상 ${A.video}개, 못 연 글 ${A.failed}개, 아직 안 연 글 ${A.pending}개`);
+  console.log(`읽은 글 ${A.opened}개, 영상 ${A.video}개, 사이트가 막아 둔 글 ${A.robots}개, 못 연 글 ${A.failed}개, 아직 안 연 글 ${A.pending}개`);
+  console.log('막아 둔 사이트', JSON.stringify(Object.entries(rows.filter((x) => x.r?.k === 'robots').reduce((m, x) => { m[x.domain] = (m[x.domain] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 15)));
   console.log(`읽은 글 가운데 확률 숫자 ${A.odds}개, 천장 횟수 ${A.pity}개, 낼 돈 ${A.price}개, 번 돈 ${A.revenue}개. 제목이 매출·순위 ${A.titleRevenue}개, 확률·뽑기 ${A.titleOdds}개`);
   console.log(`구글 플레이: 인용된 페이지 ${out.play.cited}개, 가격대를 읽은 페이지 ${out.play.read}개, 게임에 맞춘 것 ${Object.keys(apps).length}개`);
   console.log('못 연 까닭', JSON.stringify(rows.filter((x) => x.r?.k === 'fail').reduce((m, x) => { m[x.r.s] = (m[x.r.s] || 0) + 1; return m; }, {})));
