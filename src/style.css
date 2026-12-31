@@ -127,3 +127,6 @@ footer.end p{margin:0 0 6px}
   .qr{display:block;font-size:13px;color:var(--ink-soft);margin-top:10px}
 }
 @media (prefers-reduced-motion:reduce){.drop.go{animation:none}}
+
+.pastlist{line-height:2.1;font-size:15px}
+.pastlist a{display:inline-block;min-height:var(--tap);line-height:var(--tap)}

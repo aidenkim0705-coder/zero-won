@@ -31,6 +31,9 @@ const md = (iso) => { const [, m, d] = iso.split('-'); return `${+m}월 ${+d}일
 const weekLabel = (iso) => `${md(iso)} 주`;
 const addDays = (iso, n) => { const t = new Date(iso + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const WEEK = D.week, WL = weekLabel(WEEK), NEXT = addDays(WEEK, 7);
+// 이번 주 답에 3편 미만인 게임(D.past)은 받아 둔 주를 합친 값이라 기간으로 적음
+const PAST = D.past || [];
+const wlOf = (g) => (g.past ? `${weekLabel(D.allWeeks.weeks[0])}부터 ${D.allWeeks.weeks.length}주` : WL);
 // 받침에 맞춰 조사 고르기: josa('원신', '을', '를') → '원신을'
 const josa = (word, a, b) => {
   const ch = [...String(word).replace(/[^가-힣A-Za-z0-9]/g, '')].pop() || '';
@@ -174,10 +177,15 @@ function ledgerSection() {
   return `<section class="ledger" id="ledger"><h2>내 장부</h2><div id="ledger-body"><p>아직 돌린 적 없음. 한 번 돌리면 지난 영수증과 참은 돈이 여기 남음.</p></div><p>이 기기에만 저장됨. 결제창 앞에 설 때마다 여기서 먼저 돌려 보고 장부에 쌓음.</p></section>`;
 }
 
+// 영수증에 찍는 한 줄: AI가 읽은 글 가운데 이 게임 확률이 적힌 글 수
+function readShort(g) {
+  const x = S?.games?.[g.slug]; if (!x) return '';
+  return `<br>AI가 답에 붙인 글 가운데 ${esc(josa(g.name, '이', '가'))} 나오는 글 ${x.pages}개를 열어 보니, 이름 가까이에 뽑기 확률이 적힌 글은 ${x.odds}개. <span class="src">${md(S.read)}에 읽음</span>`;
+}
 function saidLineOf(g) {
   const q = g.quotes.find((x) => x.gacha) || g.quotes.find((x) => x.pay) || g.quotes[0];
   const quote = q ? `AI가 한 말: “${esc(q.text)}” <span class="src">${esc(q.model)}</span> ${src(grQ(q.q), 'GenRank.com 원문')}<br>` : '';
-  return `${quote}AI 답 ${g.answers}편이 ${esc(josa(g.name, '을', '를'))} 추천. 그 문장에서 뽑기를 말한 답 ${g.lineGacha}편, 확률을 숫자로 말한 답 ${g.lineOdds || 0}편, 얼마 드는지 말한 답 ${g.lineWon || 0}편. ${WL}, ${src(grE(g.slug), 'GenRank.com')}`;
+  return `${quote}AI 답 ${g.answers}편이 ${esc(josa(g.name, '을', '를'))} 추천. 그 문장에서 뽑기를 말한 답 ${g.lineGacha}편, 확률을 숫자로 말한 답 ${g.lineOdds || 0}편, 얼마 드는지 말한 답 ${g.lineWon || 0}편. ${wlOf(g)}, ${src(grE(g.slug), 'GenRank.com')}${readShort(g)}`;
 }
 
 // AI 답에 빠져 있던 것(확률, 천장, 금액)을 그대로 되묻는 문장. 복사해서 쓰던 AI에 붙여 넣음.
@@ -368,7 +376,7 @@ function plainGamePage(g) {
   const said = saidLineOf(g);
   const path = `g/${g.slug}/`;
   const title = `${g.name} 뽑기, 지르기 전에 내 확률로 0원에 먼저 | ${NAME}`;
-  const desc = `${WL} AI 답 ${g.answers}편이 ${josa(g.name, '을', '를')} 추천. 그 문장에서 뽑기를 말한 답 ${g.lineGacha}편, 확률을 숫자로 말한 답 ${g.lineOdds || 0}편.${p ? ` 구글 플레이 표시 인앱 구매 최고가 ₩${won(p.max)}.` : ''} 게임 안 확률 안내의 숫자 셋을 넣으면 0원으로 돌려 봄. 출처: GenRank.com`;
+  const desc = `${wlOf(g)} AI 답 ${g.answers}편이 ${josa(g.name, '을', '를')} 추천. 그 문장에서 뽑기를 말한 답 ${g.lineGacha}편, 확률을 숫자로 말한 답 ${g.lineOdds || 0}편.${p ? ` 구글 플레이 표시 인앱 구매 최고가 ₩${won(p.max)}.` : ''} 게임 안 확률 안내의 숫자 셋을 넣으면 0원으로 돌려 봄. 출처: GenRank.com`;
   const rule = { custom: true, slug: g.slug, title: g.name, banner: '내가 넣은 확률', top: '원하는 것', want: '원하는 것 1개', baseRate: 0, hardPity: 0, featuredRate: 1, unit: { name: '뽑기', perPull: 1 }, pack: { name: '1번 값', amount: 1, price: 0 }, event: null };
   const body = `<main>
 <div class="cols">
@@ -391,7 +399,7 @@ ${MACHINE_SVG}
 <div class="sub"><button id="tilt">폰 돌려서 뽑기</button><button id="flip">폰 엎어 두기</button><button id="sound">소리 켜기</button><button id="again" hidden>처음부터</button></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 <p class="mini"><a href="#ledger" id="mini-led">내 장부: 영수증 0장 · 참은 돈 0원</a><span>다음 측정 ${md(NEXT)}</span></p>
-<p class="note">${esc(g.name)}: AI ${aiCount(g)}곳 추천, 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))} · ${src(grC(), '모바일 게임 분야')}</p>
+<p class="note">${esc(g.name)}: AI ${aiCount(g)}곳 추천, 답 ${g.answers}편 · ${wlOf(g)}${g.past ? ` · 이번 주(${WL}) 답에는 3편 미만` : ''} · ${src(grE(g.slug))} · ${src(grC(), '모바일 게임 분야')}</p>
 </section>
 <div>
 <section id="receipt">
@@ -411,7 +419,7 @@ ${ledgerSection()}
 <section id="said"><h2>AI가 ${esc(josa(g.name, '을', '를'))} 추천하며 한 말</h2>
 ${quotesHtml(g)}
 <ol class="found">
-<li>${esc(josa(g.name, '을', '를'))} 추천한 답 <b>${g.answers}</b>편 가운데 그 문장에서 뽑기를 말한 답은 <b>${g.lineGacha}</b>편, 과금이나 결제라는 말이 나온 답은 <b>${g.linePay}</b>편, 확률을 숫자로 말한 답은 <b>${g.lineOdds || 0}</b>편. <span class="src">${WL}</span> ${src(grE(g.slug))}</li>
+<li>${esc(josa(g.name, '을', '를'))} 추천한 답 <b>${g.answers}</b>편 가운데 그 문장에서 뽑기를 말한 답은 <b>${g.lineGacha}</b>편, 과금이나 결제라는 말이 나온 답은 <b>${g.linePay}</b>편, 확률을 숫자로 말한 답은 <b>${g.lineOdds || 0}</b>편. <span class="src">${wlOf(g)}</span> ${src(grE(g.slug))}</li>
 ${readLine(g)}
 ${p ? `<li>구글 플레이에 표시된 인앱 구매는 항목당 <b>₩${won(p.min)}</b>부터 <b>₩${won(p.max)}</b>까지. <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(p.read)}에 읽음${p.cited ? ', AI가 출처로 붙인 페이지' : ''})</span></li>` : `<li>스토어 표시 가격을 아직 읽지 못한 게임.</li>`}
 <li>이 게임의 확률표는 아직 옮겨 적지 못해, 위 칸에 넣은 숫자로만 계산함. 확률표를 옮겨 둔 게임은 <a href="${url()}">${esc(MACHINES.map((m) => RULES[m.slug].title).join(', '))}</a>.</li>
@@ -421,7 +429,7 @@ ${p ? `<li>구글 플레이에 표시된 인앱 구매는 항목당 <b>₩${won(
 </div>
 </div>
 </main>`;
-  const data = { slug: g.slug, url: abs(path), rule, sampleN: 0, ask: askOf(g), saidLine: said, shareFact: `AI 답 ${g.answers}편 중 확률을 숫자로 말한 답은 ${g.lineOdds || 0}편(${WL}, 출처: GenRank.com).` };
+  const data = { slug: g.slug, url: abs(path), rule, sampleN: 0, ask: askOf(g), saidLine: said, shareFact: `AI 답 ${g.answers}편 중 확률을 숫자로 말한 답은 ${g.lineOdds || 0}편(${wlOf(g)}, 출처: GenRank.com).` };
   page({ path, title, desc, og: 'g-' + g.slug, body, data,
     head: `${g.name}, 지르기 전에 0원으로 먼저`, sub: `AI ${aiCount(g)}곳 추천${p ? ` · 스토어 표시 최고가 ₩${won(p.max)}` : ''}`,
     jsonld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: `${g.name} | ${NAME}`, url: abs(path), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ko', description: desc, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, isBasedOn: grE(g.slug) } });
@@ -461,6 +469,7 @@ function categoryPage() {
 ${foundSection()}
 <section><h2>질문 ${D.questions.length}개</h2>${questionRows(D.questions)}</section>
 ${listSection()}
+${PAST.length ? `<section><h2>지난 주들에 추천된 게임 ${PAST.length}개</h2><p class="note">이번 주 답에는 3편 미만이지만 ${D.allWeeks.weeks.length}주를 합치면 3편 이상 나온 게임. 이름을 누르면 그 게임 페이지.</p><p class="pastlist">${PAST.map((g) => `<a href="${gUrl(g.slug)}">${esc(g.name)}</a> <span class="src">${g.answers}편</span>`).join(' · ')}</p></section>` : ''}
 ${ledgerSection()}
 </main>`;
   page({ path: `c/${D.category.key}/`, title, desc, og: 'c-' + D.category.key, body, data: {}, head: `${D.category.name}: AI 답 ${t.answers}편에서 결제 이야기를 셈`, sub: `뽑기를 말한 답 ${t.gacha}편 · 확률을 숫자로 말한 답 ${t.odds}편` });
@@ -471,6 +480,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 machinePage(HOME, { home: true });
 for (const g of D.games) (RULES[g.slug] ? machinePage(g, { home: false }) : plainGamePage(g));
+for (const g of PAST) if (!RULES[g.slug]) plainGamePage(g);
 for (const q of D.questions) questionPage(q);
 categoryPage();
 
@@ -520,7 +530,7 @@ function readmeGen() {
     '| 주소 | 내용 | 수 |',
     '|---|---|---|',
     '| `/` | 이번 주 AI가 가장 많이 추천한 뽑기 게임의 기계, 영수증, 할 일, 장부, 세어 본 사실 | 1 |',
-    `| \`/g/{게임}/\` | 게임별 기계와 그 게임을 추천한 AI의 말 | ${D.games.length} |`,
+    `| \`/g/{게임}/\` | 게임별 기계와 그 게임을 추천한 AI의 말, AI가 읽은 글. 이번 주 답 3편 이상인 게임 ${D.games.length}개와, 받아 둔 주를 합쳐 3편 이상인 게임 ${PAST.filter((g) => !RULES[g.slug]).length}개 | ${D.games.length + PAST.filter((g) => !RULES[g.slug]).length} |`,
     `| \`/q/{질문}/\` | 질문별로 AI 6곳이 결제·뽑기·확률을 말했는지 | ${D.questions.length} |`,
     `| \`/c/${D.category.key}/\` | 분야 전체 | 1 |`,
     '',
@@ -535,4 +545,4 @@ function readmeGen() {
 }
 readmeGen();
 
-console.log(`pages ${pages.length} (machines ${MACHINES.length}, games ${D.games.length}, questions ${D.questions.length}) → ${OUT}`);
+console.log(`pages ${pages.length} (machines ${MACHINES.length}, games ${D.games.length}+${PAST.length}, questions ${D.questions.length}) → ${OUT}`);

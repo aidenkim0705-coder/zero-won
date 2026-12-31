@@ -22,6 +22,8 @@ const cat = existsSync(join(RAW, '_category.json')) ? JSON.parse(readFileSync(jo
 writeFileSync(join(ROOT, 'data/derived.json'), JSON.stringify({
   category: { key: cat.key, name: cat.name },
   ...latest,
+  // 이번 주에는 3편 미만이지만 받아 둔 주를 합치면 3편 이상 나온 게임: 게임 쪽을 따로 만듦
+  past: (() => { const now = new Set(latest.games.map((g) => g.slug)); return all.games.filter((g) => !now.has(g.slug) && g.answers >= 3).map((g) => ({ ...g, past: true })); })(),
   // 바로 앞 주에 3편 이상 나온 게임: 이번 주에 새로 들어온 게임과 빠진 게임을 말하는 데 씀
   prev: weeks.length > 1 ? { week: weeks[weeks.length - 2], games: analyze(load(weeks[weeks.length - 2]), { minAnswers: 3, names }).games.map((g) => ({ slug: g.slug, name: g.name, answers: g.answers })) } : null,
   // 여러 주를 합쳐 센 값: '세어 보니'의 큰 숫자에 씀
