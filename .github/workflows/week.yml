@@ -67,7 +67,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/derived.json data/sources.json docs/measure.json README.md
             git commit -m "새 주 자료 반영: $(node -p "require('./data/derived.json').week") 주"
-            git push
+            git push || echo "그사이 다른 커밋이 올라와 이번 결과는 저장소에 남기지 않음. 다음 실행이 남김."
           fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

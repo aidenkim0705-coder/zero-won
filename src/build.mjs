@@ -55,8 +55,9 @@ const grC = () => `${GR}/c/${enc(D.category.key)}`;
 const src = (href, what = 'GenRank.com에서 보기') => `<a class="src" href="${esc(href)}" rel="noopener">${esc(what)}</a>`;
 const Q = Object.fromEntries(D.questions.map((q) => [q.slug, q]));
 const G = Object.fromEntries(D.games.map((g) => [g.slug, g]));
-// 스토어 가격: AI가 출처로 붙인 구글 플레이 페이지에서 읽은 값이 먼저, 없으면 따로 읽어 둔 값
-const play = (slug) => { const a = S?.play?.apps?.[slug]; return a ? { ...a, cited: true } : PLAY.apps[slug] ? { ...PLAY.apps[slug], read: PLAY.read } : null; };
+// 스토어 가격: 따로 읽어 둔 값이 먼저, 없는 게임은 AI가 출처로 붙인 구글 플레이 페이지에서 읽은 값.
+// (자동으로 읽은 값은 접속한 곳에 따라 환산 가격이 섞일 수 있어, 두 값이 다르면 읽어 둔 값을 씀)
+const play = (slug) => { const a = S?.play?.apps?.[slug], m = PLAY.apps[slug]; return m ? { ...m, read: PLAY.read } : a ? { ...a, cited: true } : null; };
 const http = (u) => (/^https?:\/\//.test(u || '') ? u : '#');
 
 // 기계에 올리는 게임: 공개 확률을 옮겨 적은 게임 가운데 이번 주 AI 답에 나온 것, 많이 나온 순
@@ -107,7 +108,7 @@ ${STATUS && STATUS.ok === false ? '' : staleBanner()}
 <footer class="end">
 <p>출처: <a href="${GR}" rel="noopener">GenRank.com</a>. AI 6곳(${D.models.map(esc).join(', ')})의 답은 GenRank.com이 ${WL}에 측정한 것이고, 세어 본 숫자는 이 사이트가 그 답 원문을 센 것.</p>
 <p>다음 측정은 ${md(NEXT)}(일). 새 주 자료가 나오면 다시 받아 이 화면을 새로 만듦.</p>
-<p>스토어 가격은 구글 플레이(한국) 표시를 읽은 값(${S ? `AI가 출처로 붙인 페이지는 ${md(S.read)}에, 나머지는 ` : ''}${md(PLAY.read)}에 읽음). 확률과 보장 횟수는 게임사가 공개한 숫자.</p>
+<p>스토어 가격은 구글 플레이(한국) 표시를 ${md(PLAY.read)}에 읽은 값${S ? `(읽어 두지 못한 게임은 AI가 출처로 붙인 페이지를 ${md(S.read)}에 읽음)` : ''}. 확률과 보장 횟수는 게임사가 공개한 숫자.</p>
 <p><a href="${cUrl()}">모바일 게임 전체</a> · ${REPO ? `<a href="${REPO}#readme" rel="noopener">만든 방법과 코드</a> · ` : ''}만든 사람 theak</p>
 </footer>
 </div>
