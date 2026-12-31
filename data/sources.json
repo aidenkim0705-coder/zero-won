@@ -38,8 +38,8 @@
  },
  "play": {
   "cited": 75,
-  "read": 75,
-  "answers": 34,
+  "read": 66,
+  "answers": 32,
   "apps": {
    "block-blast-2": {
     "id": "com.block.juggle",
@@ -81,14 +81,6 @@
     "read": "2026-12-31",
     "answers": 3
    },
-   "unciv-2": {
-    "id": "com.unciv.app",
-    "min": 2900,
-    "max": 110000,
-    "url": "https://play.google.com/store/apps/details?id=com.unciv.app&hl=ko&gl=KR",
-    "read": "2026-12-31",
-    "answers": 1
-   },
    "리그-오브-레전드-와일드-리프트": {
     "id": "com.riotgames.league.wildrift",
     "min": 3000,
@@ -104,22 +96,6 @@
     "url": "https://play.google.com/store/apps/details?id=com.supercell.brawlstars&hl=ko&gl=KR",
     "read": "2026-12-31",
     "answers": 2
-   },
-   "stardew-valley-2": {
-    "id": "com.chucklefish.stardewvalley",
-    "min": 1100,
-    "max": 150000,
-    "url": "https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&hl=ko&gl=KR",
-    "read": "2026-12-31",
-    "answers": 1
-   },
-   "mini-metro-2": {
-    "id": "nz.co.codepoint.minimetro",
-    "min": 1300,
-    "max": 80000,
-    "url": "https://play.google.com/store/apps/details?id=nz.co.codepoint.minimetro&hl=ko&gl=KR",
-    "read": "2026-12-31",
-    "answers": 1
    },
    "오딘-발할라-라이징": {
     "id": "com.kakaogames.odin",
@@ -208,14 +184,6 @@
     "url": "https://play.google.com/store/apps/details?id=com.supercell.hayday&hl=ko&gl=KR",
     "read": "2026-12-31",
     "answers": 1
-   },
-   "monument-valley-2-2": {
-    "id": "com.ustwo.monumentvalley2",
-    "min": 2155,
-    "max": 22440,
-    "url": "https://play.google.com/store/apps/details?id=com.ustwo.monumentvalley2&hl=ko&gl=KR",
-    "read": "2026-12-31",
-    "answers": 2
    },
    "black-desert-mobile": {
     "id": "com.pearlabyss.blackdesertm",
@@ -7039,7 +7007,7 @@
    ]
   },
   "신의-탑-새로운-세계": {
-   "pages": 5,
+   "pages": 6,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -7097,14 +7065,14 @@
      "pity": null
     },
     {
-     "url": "https://ssalmuk.com/game-event/post/2026-w31-story",
-     "title": "ssalmuk.com",
-     "domain": "ssalmuk.com",
+     "url": "https://play.google.com/store/apps/details?hl=ko&id=com.smilegate.chaoszero.stove.google",
+     "title": "카오스 제로 나이트메어 - Google Play 앱",
+     "domain": "play.google.com",
      "answers": 1,
      "models": [
-      "Gemini 3.5 Flash-Lite"
+      "GPT-6 Luna"
      ],
-     "week": "2026-12-27",
+     "week": "2026-11-15",
      "q": "gaming-mobile-best-general-5",
      "odds": null,
      "pity": null
