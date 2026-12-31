@@ -9,14 +9,15 @@
  "cites": 1804,
  "all": {
   "urls": 838,
-  "opened": 657,
+  "opened": 654,
   "video": 74,
-  "failed": 107,
+  "failed": 73,
+  "robots": 37,
   "pending": 0,
   "titleRevenue": 191,
   "titleOdds": 5,
   "odds": 4,
-  "pity": 10,
+  "pity": 9,
   "price": 18,
   "revenue": 76
  },
@@ -25,19 +26,20 @@
   "urls": 162,
   "opened": 121,
   "video": 17,
-  "failed": 24,
+  "failed": 20,
+  "robots": 4,
   "pending": 0,
   "titleRevenue": 30,
   "titleOdds": 1,
   "odds": 1,
   "pity": 2,
   "price": 5,
-  "revenue": 14
+  "revenue": 13
  },
  "play": {
-  "cited": 84,
-  "read": 83,
-  "answers": 117,
+  "cited": 75,
+  "read": 75,
+  "answers": 34,
   "apps": {
    "block-blast-2": {
     "id": "com.block.juggle",
@@ -78,14 +80,6 @@
     "url": "https://play.google.com/store/apps/details?id=com.proximabeta.nikke&hl=ko&gl=KR",
     "read": "2026-12-31",
     "answers": 3
-   },
-   "wuthering-waves-2": {
-    "id": "mc_games_editorialmd_wuthering_waves_launch_fcp",
-    "min": 1200,
-    "max": 119000,
-    "url": "https://play.google.com/store/apps/details?id=mc_games_editorialmd_wuthering_waves_launch_fcp&hl=ko&gl=KR",
-    "read": "2026-12-31",
-    "answers": 1
    },
    "unciv-2": {
     "id": "com.unciv.app",
@@ -135,14 +129,6 @@
     "read": "2026-12-31",
     "answers": 2
    },
-   "zenless-zone-zero-2": {
-    "id": "mc_editorialmd_games_zenless_zone_zero_fcp",
-    "min": 1200,
-    "max": 119000,
-    "url": "https://play.google.com/store/apps/details?id=mc_editorialmd_games_zenless_zone_zero_fcp&hl=ko&gl=KR",
-    "read": "2026-12-31",
-    "answers": 1
-   },
    "pokémon-tcg-pocket-2": {
     "id": "jp.pokemon.pokemontcgp",
     "min": 1300,
@@ -158,6 +144,14 @@
     "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea&hl=ko&gl=KR",
     "read": "2026-12-31",
     "answers": 2
+   },
+   "wuthering-waves-2": {
+    "id": "com.kurogame.wutheringwaves.global",
+    "min": 1200,
+    "max": 119000,
+    "url": "https://play.google.com/store/apps/details?id=com.kurogame.wutheringwaves.global&hl=ko&gl=KR",
+    "read": "2026-12-31",
+    "answers": 1
    },
    "vampire-survivors-2": {
     "id": "com.poncle.vampiresurvivors",
@@ -182,6 +176,14 @@
     "url": "https://play.google.com/store/apps/details?id=com.nexon.devcat.mm&hl=ko&gl=KR",
     "read": "2026-12-31",
     "answers": 2
+   },
+   "zenless-zone-zero-2": {
+    "id": "com.HoYoverse.Nap",
+    "min": 1200,
+    "max": 119000,
+    "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.Nap&hl=ko&gl=KR",
+    "read": "2026-12-31",
+    "answers": 1
    },
    "전략적-팀-전투": {
     "id": "com.riotgames.league.teamfighttactics",
@@ -368,7 +370,7 @@
    "week": "2026-11-22",
    "q": "gaming-mobile-best-general-5",
    "odds": "0.1% gacha pull rate",
-   "pity": "pity&#8221"
+   "pity": null
   },
   {
    "url": "https://www.gameple.co.kr/news/articleView.html?idxno=217045",
@@ -1043,7 +1045,7 @@
    ]
   },
   "candy-crush-saga-2": {
-   "pages": 43,
+   "pages": 44,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -1207,7 +1209,7 @@
    ]
   },
   "킹샷-kingshot": {
-   "pages": 19,
+   "pages": 20,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -1361,7 +1363,7 @@
    ]
   },
   "sensor-tower": {
-   "pages": 44,
+   "pages": 45,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -1444,7 +1446,7 @@
    ]
   },
   "승리의-여신-니케": {
-   "pages": 134,
+   "pages": 135,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -1696,7 +1698,7 @@
    ]
   },
   "wuthering-waves-2": {
-   "pages": 102,
+   "pages": 103,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -1780,7 +1782,7 @@
    ]
   },
   "명일방주-엔드필드": {
-   "pages": 17,
+   "pages": 16,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -1825,19 +1827,6 @@
      "pity": null
     },
     {
-     "url": "https://www.inven.co.kr/board/webzine/2097/2690276",
-     "title": "inven.co.kr",
-     "domain": "inven.co.kr",
-     "answers": 4,
-     "models": [
-      "Gemini 3.5 Flash-Lite"
-     ],
-     "week": "2026-12-20",
-     "q": "gaming-mobile-best-general-2",
-     "odds": null,
-     "pity": null
-    },
-    {
      "url": "https://refresh-nexco.jp/ko/%EB%AC%B4%EA%B3%BC%EA%B8%88-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EA%B2%8C%EC%9E%84-%EC%B6%94%EC%B2%9C-%EB%AC%B4%EB%A3%8C%EB%A1%9C-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EA%B2%8C%EC%9E%84%ED%95%98%EA%B8%B0/",
      "title": "무과금 모바일 게임 추천! 무료로 모바일 게임하기 - リフレッシュブログ",
      "domain": "refresh-nexco.jp",
@@ -1847,6 +1836,19 @@
      ],
      "week": "2026-12-20",
      "q": "gaming-mobile-best-general",
+     "odds": null,
+     "pity": null
+    },
+    {
+     "url": "https://blog.naver.com/akfm12/224515354599",
+     "title": "2027 모바일 RPG 게임 추천 BEST 30｜무과금·자동사냥·MMORPG 총정리",
+     "domain": "blog.naver.com",
+     "answers": 3,
+     "models": [
+      "Naver AI Tab"
+     ],
+     "week": "2026-12-27",
+     "q": "gaming-mobile-best-general-4",
      "odds": null,
      "pity": null
     }
@@ -2333,7 +2335,7 @@
    ]
   },
   "브롤스타즈": {
-   "pages": 121,
+   "pages": 123,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -2493,7 +2495,7 @@
    ]
   },
   "구글-플레이": {
-   "pages": 117,
+   "pages": 118,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -2579,7 +2581,7 @@
    ]
   },
   "애플-앱스토어": {
-   "pages": 74,
+   "pages": 73,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -2732,7 +2734,7 @@
    ]
   },
   "모바일인덱스": {
-   "pages": 78,
+   "pages": 77,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -2811,7 +2813,7 @@
    ]
   },
   "pokémon-tcg-pocket-2": {
-   "pages": 21,
+   "pages": 20,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -3472,7 +3474,7 @@
    ]
   },
   "block-blast-2": {
-   "pages": 106,
+   "pages": 105,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -3706,7 +3708,7 @@
    ]
   },
   "subway-surfers-2": {
-   "pages": 47,
+   "pages": 46,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -4260,7 +4262,7 @@
    ]
   },
   "마비노기-모바일": {
-   "pages": 69,
+   "pages": 68,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -4463,7 +4465,7 @@
    ]
   },
   "old-school-runescape-2": {
-   "pages": 14,
+   "pages": 15,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -4487,6 +4489,19 @@
      "answers": 5,
      "models": [
       "Claude Haiku 5.5"
+     ],
+     "week": "2026-12-27",
+     "q": "gaming-mobile-best-general-4",
+     "odds": null,
+     "pity": null
+    },
+    {
+     "url": "https://kr.uptodown.com/android/mmorpg",
+     "title": "uptodown.com",
+     "domain": "kr.uptodown.com",
+     "answers": 3,
+     "models": [
+      "Gemini 3.5 Flash-Lite"
      ],
      "week": "2026-12-27",
      "q": "gaming-mobile-best-general-4",
@@ -4518,24 +4533,11 @@
      "q": "gaming-mobile-best-general-4",
      "odds": null,
      "pity": null
-    },
-    {
-     "url": "https://savedelete.com/article/best-mobile-mmorpgs/",
-     "title": "Best Mobile MMORPGs 2026: Top 25 Games for Android & iOS",
-     "domain": "savedelete.com",
-     "answers": 2,
-     "models": [
-      "Claude Haiku 5.5"
-     ],
-     "week": "2026-12-06",
-     "q": "gaming-mobile-best-general-4",
-     "odds": null,
-     "pity": null
     }
    ]
   },
   "genshin-impact-2": {
-   "pages": 147,
+   "pages": 148,
    "odds": 1,
    "pity": 3,
    "list": [
@@ -4747,10 +4749,23 @@
    ]
   },
   "where-winds-meet-2": {
-   "pages": 7,
+   "pages": 8,
    "odds": 0,
    "pity": 0,
    "list": [
+    {
+     "url": "https://kr.uptodown.com/android/mmorpg",
+     "title": "uptodown.com",
+     "domain": "kr.uptodown.com",
+     "answers": 3,
+     "models": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "week": "2026-12-27",
+     "q": "gaming-mobile-best-general-4",
+     "odds": null,
+     "pity": null
+    },
     {
      "url": "https://sensortower.com/blog/top-10-worldwide-mobile-games-by-revenue-and-downloads-in-december-2025",
      "title": "Sensor Tower Top 10 Worldwide Mobile Games - December 2025",
@@ -4802,24 +4817,11 @@
      "q": "mobile-games-play-ko",
      "odds": null,
      "pity": null
-    },
-    {
-     "url": "https://develop.sensortower.com/blog/sensor-tower-apac-awards-2025",
-     "title": "Sensor Tower APAC Awards 2025",
-     "domain": "develop.sensortower.com",
-     "answers": 1,
-     "models": [
-      "GPT-6 Luna"
-     ],
-     "week": "2026-12-20",
-     "q": "mobile-games-popular-worldwide-ko",
-     "odds": null,
-     "pity": null
     }
    ]
   },
   "오딘-발할라-라이징": {
-   "pages": 85,
+   "pages": 84,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -5278,7 +5280,7 @@
    ]
   },
   "룬스케이프": {
-   "pages": 2,
+   "pages": 3,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -5292,6 +5294,19 @@
       "Microsoft Copilot"
      ],
      "week": "2026-11-29",
+     "q": "gaming-mobile-best-general-4",
+     "odds": null,
+     "pity": null
+    },
+    {
+     "url": "https://kr.uptodown.com/android/mmorpg",
+     "title": "uptodown.com",
+     "domain": "kr.uptodown.com",
+     "answers": 3,
+     "models": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "week": "2026-12-27",
      "q": "gaming-mobile-best-general-4",
      "odds": null,
      "pity": null
@@ -5698,7 +5713,7 @@
    ]
   },
   "일랜시아-모바일": {
-   "pages": 45,
+   "pages": 44,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -5846,7 +5861,7 @@
    ]
   },
   "로스트아크": {
-   "pages": 31,
+   "pages": 30,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -6034,7 +6049,7 @@
    ]
   },
   "블루-아카이브": {
-   "pages": 54,
+   "pages": 53,
    "odds": 0,
    "pity": 1,
    "list": [
@@ -6388,7 +6403,7 @@
    ]
   },
   "레이드-그림자의-전설": {
-   "pages": 19,
+   "pages": 20,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -6505,7 +6520,7 @@
    ]
   },
   "명일방주": {
-   "pages": 54,
+   "pages": 53,
    "odds": 0,
    "pity": 1,
    "list": [
@@ -7024,7 +7039,7 @@
    ]
   },
   "신의-탑-새로운-세계": {
-   "pages": 6,
+   "pages": 5,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -7082,14 +7097,14 @@
      "pity": null
     },
     {
-     "url": "https://play.google.com/store/apps/details?hl=ko&id=com.smilegate.chaoszero.stove.google",
-     "title": "카오스 제로 나이트메어 - Google Play 앱",
-     "domain": "play.google.com",
+     "url": "https://ssalmuk.com/game-event/post/2026-w31-story",
+     "title": "ssalmuk.com",
+     "domain": "ssalmuk.com",
      "answers": 1,
      "models": [
-      "GPT-6 Luna"
+      "Gemini 3.5 Flash-Lite"
      ],
-     "week": "2026-11-15",
+     "week": "2026-12-27",
      "q": "gaming-mobile-best-general-5",
      "odds": null,
      "pity": null
@@ -7445,7 +7460,7 @@
    ]
   },
   "쿠키런-킹덤": {
-   "pages": 28,
+   "pages": 27,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -7779,7 +7794,7 @@
    ]
   },
   "클래시-로얄": {
-   "pages": 63,
+   "pages": 62,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -7946,7 +7961,7 @@
    ]
   },
   "call-of-duty-mobile-2": {
-   "pages": 60,
+   "pages": 59,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -8025,7 +8040,7 @@
    ]
   },
   "배틀그라운드-모바일": {
-   "pages": 113,
+   "pages": 114,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -8649,7 +8664,7 @@
    ]
   },
   "포켓몬-go": {
-   "pages": 38,
+   "pages": 39,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -8889,7 +8904,7 @@
    ]
   },
   "마인크래프트": {
-   "pages": 41,
+   "pages": 39,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -9358,7 +9373,7 @@
    ]
   },
   "뚜까펫-서바이벌": {
-   "pages": 15,
+   "pages": 16,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -9422,14 +9437,15 @@
      "pity": null
     },
     {
-     "url": "https://gamerscroll.com/ko/rankings/genres/",
-     "title": "장르별 모바일 게임 매출 순위 TOP 200 (2026년 11월 8일) | 게이머스크롤",
-     "domain": "gamerscroll.com",
+     "url": "https://mmoculture.com/ko/featured/top-grossing-mobile-games/",
+     "title": "무료인데 매출은 최상위권? 2026년 상반기 모바일 게임 매출 TOP10 - MMO Culture",
+     "domain": "mmoculture.com",
      "answers": 2,
      "models": [
-      "Microsoft Copilot"
+      "Claude Haiku 5.5",
+      "Google AI Overviews"
      ],
-     "week": "2026-11-29",
+     "week": "2026-12-06",
      "q": "gaming-mobile-best-general-2",
      "odds": null,
      "pity": null
@@ -10424,7 +10440,7 @@
    ]
   },
   "pizza-ready-2": {
-   "pages": 9,
+   "pages": 8,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -10506,7 +10522,7 @@
    ]
   },
   "ludo-king-2": {
-   "pages": 16,
+   "pages": 15,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -10588,7 +10604,7 @@
    ]
   },
   "smash-fest": {
-   "pages": 7,
+   "pages": 6,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -11357,7 +11373,7 @@
    ]
   },
   "alto-s-odyssey-2": {
-   "pages": 4,
+   "pages": 6,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -11374,6 +11390,32 @@
      ],
      "week": "2026-12-27",
      "q": "mobile-games-play-ko",
+     "odds": null,
+     "pity": null
+    },
+    {
+     "url": "https://techgamehq.com/articles/best-free-mobile-games-2026.html",
+     "title": "Best Free Mobile Games in 2026 — TechGameHQ",
+     "domain": "techgamehq.com",
+     "answers": 4,
+     "models": [
+      "Claude Haiku 5.5"
+     ],
+     "week": "2026-12-27",
+     "q": "gaming-mobile-best-general",
+     "odds": null,
+     "pity": null
+    },
+    {
+     "url": "https://thegamesking.com/ko/the-best-mobile-games-to-kill-time-on-your-daily-commute/",
+     "title": "매일 출퇴근길에 시간을 보내기에 가장 좋은 모바일 게임",
+     "domain": "thegamesking.com",
+     "answers": 1,
+     "models": [
+      "Microsoft Copilot"
+     ],
+     "week": "2026-11-22",
+     "q": "gaming-mobile-best-general-3",
      "odds": null,
      "pity": null
     },
@@ -11399,19 +11441,6 @@
       "Claude Haiku 5.5"
      ],
      "week": "2026-12-06",
-     "q": "gaming-mobile-best-general",
-     "odds": null,
-     "pity": null
-    },
-    {
-     "url": "https://thatpainter.com/which-free-android-games-are-actually-worth-playing/",
-     "title": "Best Free Android Games in 2026: Offline, No-Ads and Multiplayer Picks",
-     "domain": "thatpainter.com",
-     "answers": 1,
-     "models": [
-      "Claude Haiku 5.5"
-     ],
-     "week": "2026-12-27",
      "q": "gaming-mobile-best-general",
      "odds": null,
      "pity": null
@@ -12369,7 +12398,7 @@
    ]
   },
   "fortnite-2": {
-   "pages": 27,
+   "pages": 29,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -12767,7 +12796,7 @@
    ]
   },
   "wos": {
-   "pages": 86,
+   "pages": 87,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -13454,7 +13483,7 @@
    ]
   },
   "meowdoku": {
-   "pages": 26,
+   "pages": 25,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -14252,7 +14281,7 @@
    ]
   },
   "앱스토어": {
-   "pages": 155,
+   "pages": 156,
    "odds": 0,
    "pity": 1,
    "list": [
@@ -14596,7 +14625,7 @@
    ]
   },
   "bus-fever-party": {
-   "pages": 17,
+   "pages": 16,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -16561,7 +16590,7 @@
    ]
   },
   "bus-traffic-fever": {
-   "pages": 10,
+   "pages": 9,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -17051,7 +17080,7 @@
    ]
   },
   "넥슨": {
-   "pages": 113,
+   "pages": 112,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -18203,10 +18232,23 @@
    ]
   },
   "mir4-2": {
-   "pages": 2,
+   "pages": 3,
    "odds": 0,
    "pity": 0,
    "list": [
+    {
+     "url": "https://kr.uptodown.com/android/mmorpg",
+     "title": "uptodown.com",
+     "domain": "kr.uptodown.com",
+     "answers": 3,
+     "models": [
+      "Gemini 3.5 Flash-Lite"
+     ],
+     "week": "2026-12-27",
+     "q": "gaming-mobile-best-general-4",
+     "odds": null,
+     "pity": null
+    },
     {
      "url": "https://savedelete.com/article/best-mobile-mmorpgs/",
      "title": "Best Mobile MMORPGs 2026: Top 25 Games for Android & iOS",
@@ -18236,7 +18278,7 @@
    ]
   },
   "로스트아크-모바일": {
-   "pages": 4,
+   "pages": 3,
    "odds": 0,
    "pity": 0,
    "list": [
@@ -18263,19 +18305,6 @@
      ],
      "week": "2026-11-08",
      "q": "gaming-mobile-best-general-2",
-     "odds": null,
-     "pity": null
-    },
-    {
-     "url": "https://shinsm.com/%EB%AC%B4%EA%B3%BC%EA%B8%88-%EB%AA%A8%EB%B0%94%EC%9D%BC-rpg-%EA%B2%8C%EC%9E%84-%EC%B6%94%EC%B2%9C/",
-     "title": "무과금 모바일 RPG 게임 추천 TOP 5",
-     "domain": "shinsm.com",
-     "answers": 1,
-     "models": [
-      "Naver AI Briefing"
-     ],
-     "week": "2026-11-22",
-     "q": "gaming-mobile-best-general",
      "odds": null,
      "pity": null
     },
