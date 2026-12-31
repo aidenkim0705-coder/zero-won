@@ -8,13 +8,40 @@
   "hardPity": 90,
   "overallRate": 0.016,
   "featuredRate": 0.5,
-  "unit": { "name": "원석", "perPull": 160 },
-  "pack": { "name": "창세의 결정 6,480개", "amount": 6480, "price": 119000 },
-  "event": { "name": "극야의 첫 여명", "ends": "2027-01-05", "url": "https://genshin.hoyoverse.com/ko/news/detail/168308" },
+  "unit": {
+    "name": "원석",
+    "perPull": 160
+  },
+  "pack": {
+    "name": "창세의 결정 6,480개",
+    "amount": 6480,
+    "price": 119000
+  },
+  "event": {
+    "name": "극야의 첫 여명",
+    "ends": "2027-01-05",
+    "url": "https://genshin.hoyoverse.com/ko/news/detail/168308"
+  },
   "sources": [
-    { "what": "★5가 안 나온 채 90번째가 되면 반드시 ★5. 그 ★5가 픽업이 아니면 다음 ★5는 반드시 픽업", "by": "원신 공식 홈페이지 공지", "url": "https://genshin.hoyoverse.com/ko/news/detail/17078", "read": "2026-12-25" },
-    { "what": "★5 캐릭터 기본 확률 0.600%, 보장을 포함한 종합 확률 1.600%, 픽업일 확률 50%, 1번에 원석 160개", "by": "게임 안 기원 화면의 [상세]", "url": null, "read": null },
-    { "what": "인앱 구매 항목당 ₩1,200 ~ ₩119,000", "by": "구글 플레이 표시", "url": "https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact&hl=ko&gl=KR", "read": "2026-12-25" }
+    {
+      "what": "★5가 안 나온 채 90번째가 되면 반드시 ★5. 그 ★5가 픽업이 아니면 다음 ★5는 반드시 픽업",
+      "by": "원신 공식 홈페이지 공지",
+      "url": "https://genshin.hoyoverse.com/ko/news/detail/17078",
+      "read": "2026-12-25",
+      "official": true
+    },
+    {
+      "what": "★5 캐릭터 기본 확률 0.600%, 보장을 포함한 종합 확률 1.600%, 픽업일 확률 50%, 1번에 원석 160개",
+      "by": "게임 안 기원 화면의 [상세]",
+      "url": null,
+      "read": null
+    },
+    {
+      "what": "인앱 구매 항목당 ₩1,200 ~ ₩119,000",
+      "by": "구글 플레이 표시",
+      "url": "https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact&hl=ko&gl=KR",
+      "read": "2026-12-25"
+    }
   ],
   "caveat": "기본 확률 0.600%, 90번째 보장, 종합 확률 1.600%는 게임사가 공개한 숫자. 보장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률 1.600%에 맞도록 계산해 넣음."
 }

@@ -43,7 +43,11 @@ section:first-of-type{padding-top:0;border-bottom:0}
 @keyframes drop{0%{opacity:1;transform:translateY(-26px)}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(0)}}
 .count{font:400 34px/1 var(--head)}
 .count small{font:14px/1 var(--body);color:var(--ink-soft);margin-left:6px}
-.hint{font-size:14px;color:var(--ink-soft);text-align:center;margin:2px 0 0}
+.hint{font-size:14px;color:var(--ink-soft);margin:8px 0 0}
+.fact{font-size:15px;margin:4px 0 0}
+.weeks{list-style:none;margin:6px 0;padding:0;font-size:14px;line-height:1.7;color:var(--ink-soft)}
+/* 세로가 짧은 폰(320×568)에서도 뽑기 단추가 첫 화면에 들어오게 기계를 줄임 */
+@media (max-height:620px){.cab svg{width:min(40vw,150px)}}
 .ctl{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:12px}
 button,.btn{font:400 17px/1 var(--head);min-height:var(--tap);border:2px solid var(--ink);border-radius:8px;background:var(--receipt);color:var(--ink);padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 button.main{background:var(--machine);border-color:var(--machine-dark);color:#fff}

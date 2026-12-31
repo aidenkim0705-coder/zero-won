@@ -55,7 +55,7 @@ const play = (slug) => PLAY.apps[slug] || null;
 // 기계에 올리는 게임: 공개 확률을 옮겨 적은 게임 가운데 이번 주 AI 답에 나온 것, 많이 나온 순
 const MACHINES = D.games.filter((g) => RULES[g.slug]);
 // 첫 화면에 올릴 게임: 이번 주 AI 답이 가장 많은 뽑기 게임. 답 수가 같으면 확률 규칙을 게임사 공지로 확인해 둔 게임 먼저
-const dated = (g) => ((RULES[g.slug].sources || []).some((x) => x.read && x.url && !/play\.google/.test(x.url)) ? 1 : 0);
+const dated = (g) => ((RULES[g.slug].sources || []).some((x) => x.official && x.url) ? 1 : 0);
 const HOME = [...MACHINES].sort((a, b) => b.answers - a.answers || dated(b) - dated(a))[0];
 const pages = [];
 
@@ -205,11 +205,12 @@ function machinePage(g, { home }) {
 <div class="cab">
 ${MACHINE_SVG}
 <div class="count" id="count">0번째<small id="left">보장까지 ${rule.hardPity}번</small></div>
-<p class="hint">손잡이를 손가락으로 한 바퀴 돌리면 한 번 뽑힘. 목표는 ${esc(rule.want)}. 폰을 엎어 두면 대신 끝까지 돌림.</p>
 </div>
 <div class="ctl"><button id="p1" class="main">한 번</button><button id="p10">열 번</button><button id="pall">나올 때까지</button></div>
 <div class="sub"><button id="tilt">폰 돌려서 뽑기</button><button id="flip">폰 엎어 두기</button><button id="sound">소리 켜기</button><button id="again" hidden>처음부터</button></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
+${FACT_LINE}
+<p class="hint">손잡이를 손가락으로 한 바퀴 돌리면 한 번 뽑힘. 목표는 ${esc(rule.want)}. 폰을 엎어 두면 대신 끝까지 돌림.</p>
 <p class="mini"><a href="#ledger" id="mini-led">내 장부: 영수증 0장 · 참은 돈 0원</a><span>다음 측정 ${md(NEXT)}${rule.event ? ` · 픽업 끝 ${md(rule.event.ends)}` : ''}</span></p>
 <p class="qr">휴대폰으로 열면 폰을 책상에 눕혀 손잡이처럼 돌릴 수 있음: ${esc(abs(path))}</p>
 <p class="note">${esc(g.name)}: AI ${aiCount(g)}곳 추천, 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))} · ${src(grC(), '모바일 게임 분야')}</p>
@@ -227,7 +228,7 @@ ${MACHINE_SVG}
 ${rule.event ? `<li><div class="line"><span>픽업 끝나는 날(${md(rule.event.ends)}) 달력에 넣기</span><button id="ics">달력 파일</button></div><small>「${esc(rule.event.name)}」 · <a class="src" href="${esc(rule.event.url)}" rel="noopener">게임사 공지</a>. 전날 알림이 같이 들어감.</small></li>` : ''}
 <li><div class="line"><span>같이 하는 친구나 부모님께 영수증 보내기</span><button id="share">보내기</button></div><small>횟수, 금액, 이 화면 주소가 글로 나감.</small></li>
 <li><div class="line"><span>AI에게 빠진 숫자 되묻기</span><button id="ask">문장 복사</button></div><small id="ask-text">“${esc(askOf(g))}”</small></li>
-<li><div class="line"><span>게임사가 공개한 확률과 보장 규칙 직접 보기</span><a class="btn" href="${esc(rule.sources[0].url)}" rel="noopener">공지 열기</a></div><small>${esc(rule.sources[0].what)}</small></li>
+${noticeRow(rule)}
 </ul>
 </section>
 ${ledgerSection()}
@@ -268,6 +269,23 @@ function modelLine(bm, label) {
 }
 const MODEL_LINE = D.allWeeks && D.allWeeks.weeks.length > 1 ? modelLine(D.allWeeks.byModel, `${D.allWeeks.weeks.length}주 동안`) : '';
 
+// 결과 뒤 할 일: 공식 공지 주소가 있으면 공지로, 없으면 게임 안 어느 화면인지와 다시 맞춰 본 글
+const noticeRow = (rule) => {
+  const off = rule.sources.find((x) => x.official && x.url);
+  if (off) return `<li><div class="line"><span>게임사가 공개한 확률과 보장 규칙 직접 보기</span><a class="btn" href="${esc(off.url)}" rel="noopener">공지 열기</a></div><small>${esc(off.what)}</small></li>`;
+  const inGame = rule.sources.find((x) => !x.url) || rule.sources[0];
+  const chk = rule.sources.find((x) => x.check && x.url);
+  return `<li><div class="line"><span>확률과 보장 규칙 직접 보기: ${esc(inGame.by)}</span>${chk ? `<a class="btn" href="${esc(chk.url)}" rel="noopener">안내 글 열기</a>` : ''}</div><small>${esc(inGame.what)}${chk ? `. 단추는 ${esc(chk.by)}` : ''}</small></li>`;
+};
+// 첫 화면 단추 바로 아래에 두는 핵심 사실 한 줄: 여러 주를 받았을 때만
+const FACT_LINE = D.allWeeks && D.allWeeks.weeks.length > 1
+  ? `<p class="fact">${D.allWeeks.weeks.length}주 동안 AI 답 <b>${D.allWeeks.totals.answers}</b>편 가운데 게임이 번 돈을 숫자로 말한 답은 <b>${D.allWeeks.totals.revenue || 0}</b>편, 내가 낼 돈을 숫자로 말한 답은 <b>${D.allWeeks.totals.won}</b>편, 뽑기 확률을 숫자로 말한 답은 <b>${D.allWeeks.totals.odds}</b>편. 그래서 여기서 직접 돌려 봄. <a class="src" href="${url()}#found">세어 본 것</a> ${src(grC(), 'GenRank.com')}</p>`
+  : '';
+// 주마다 따로 센 값을 글 한 줄씩으로
+const BW = D.allWeeks?.byWeek || [];
+const weekRows = () => BW.map((w) => `${md(w.week)} 주 ${w.answers}편: 뽑기 ${w.gacha}, 번 돈 ${w.revenue || 0}${w.odds + w.won > 0 ? `, 확률 ${w.odds}, 낼 돈 ${w.won}` : ''}`);
+const weekLead = () => { const n = BW.filter((w) => w.odds + w.won > 0).length; return n ? `주마다 따로 세면 확률이나 낼 돈을 숫자로 말한 답이 나온 주는 ${BW.length}주 가운데 ${n}주.` : `주마다 따로 세어도 같음. 확률 숫자와 낼 돈 숫자는 ${BW.length}주 모두 0편.`; };
+
 // 스토어 표시를 읽어 둔 게임만 세어 말함(새 주에 처음 나온 게임은 아직 읽지 않았을 수 있음)
 const storeLead = (n) => n === D.games.length ? `AI 답 3편 이상에 나온 게임 ${n}개는` : `AI 답 3편 이상에 나온 게임 ${D.games.length}개 가운데 스토어 표시를 읽어 둔 ${n}개는`;
 
@@ -283,6 +301,7 @@ function foundSection() {
 <ol class="found">
 <li>모바일 게임 질문 ${D.questions.length}개에 AI 6곳이 한 답 <b>${t.answers}</b>편 가운데 과금이나 결제라는 말이 나온 답은 <b>${t.pay}</b>편(‘무과금으로 된다’ 포함), 뽑기를 말한 답은 <b>${t.gacha}</b>편. 확률을 숫자로 말한 답은 <b>${t.odds}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${t.won}</b>편.${t.revenue ? ` 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${t.revenue}</b>편.` : ''} <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>
 ${D.allWeeks && D.allWeeks.weeks.length > 1 ? (() => { const a = D.allWeeks, e = a.evidence.odds[0] || a.evidence.won[0], r = (a.evidence.revenue || [])[0]; return `<li>${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주 치 답 <b>${a.totals.answers}</b>편으로 넓혀 세면 뽑기를 말한 답 <b>${a.totals.gacha}</b>편, 확률을 숫자로 말한 답 <b>${a.totals.odds}</b>편, 얼마가 드는지 숫자로 말한 답 <b>${a.totals.won}</b>편.${e ? ` 숫자를 말한 답의 한 줄: “${esc(e.text)}” <span class="src">${esc(e.model)}, ${weekLabel(e.week)}</span> ${src(grQ(e.q), 'GenRank.com 원문')}` : ''} ${src(grC(), 'GenRank.com 모바일 게임')}</li>${a.totals.revenue ? `\n<li>같은 ${a.totals.answers}편 가운데 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${a.totals.revenue}</b>편. 게임이 얼마를 벌었는지는 말하고, 내가 얼마를 내게 되는지는 말하지 않음.${r ? ` 한 줄: “${esc(r.text)}” <span class="src">${esc(r.model)}, ${weekLabel(r.week)}</span> ${src(grQ(r.q), 'GenRank.com 원문')}` : ''}</li>` : ''}`; })() : ''}
+${BW.length > 1 ? `<li>${weekLead()}<ul class="weeks">${weekRows().map((r) => `<li>${esc(r)}</li>`).join('')}</ul><span class="src">주별 측정</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
 ${MODEL_LINE ? `<li>${esc(MODEL_LINE)} 확률이나 금액을 숫자로 말한 곳은 그 가운데에도 ${D.allWeeks.totals.odds + D.allWeeks.totals.won ? '드묾' : '없음'}. <span class="src">${weekLabel(D.allWeeks.weeks[0])}부터 ${WL}까지</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
 ${(() => { const sum = MACHINES.reduce((a, m) => a + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0); const n = MACHINES.reduce((a, m) => a + m.answers, 0); const w = MACHINES.reduce((a, m) => a + (m.lineWon || 0), 0); return MACHINES.length > 1 ? `<li>이번 주 AI가 추천한 게임 가운데 확률표를 옮겨 둔 ${MACHINES.length}개(${MACHINES.map((m) => `<a href="${m === HOME ? url() : gUrl(m.slug)}">${esc(RULES[m.slug].title)}</a>`).join(', ')})에서 픽업을 하나씩 뽑으면 평균 합계 <b>${won(sum)}</b>원. 이 게임들을 추천한 답 ${n}편 가운데 금액을 말한 답은 <b>${w}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''; })()}
 ${pity ? `<li>‘천장’이라는 말이 나온 답은 <b>${t.pity}</b>편: “${esc(pity.text)}” 몇 번째가 천장인지는 말하지 않음. <span class="src">${esc(pity.model)}, ${weekLabel(pity.week)}</span> ${src(grQ(pity.q), 'GenRank.com 원문')}</li>` : ''}
@@ -450,6 +469,7 @@ function readmeGen() {
       (maxes.length ? ` ${storeLead(maxes.length)} 모두 구글 플레이에 인앱 구매가 표시돼 있고, 한 번에 살 수 있는 가장 비싼 항목은 가운데값이 ₩${won(maxes[Math.floor(maxes.length / 2)])}, 10만 원이 넘는 게임이 ${maxes.filter((v) => v >= 100000).length}개.` : '') +
       (a ? ` ${a.weeks.length}주 치 ${a.totals.answers}편으로 넓혀도 확률을 숫자로 말한 답은 ${a.totals.odds}편, 드는 돈을 숫자로 말한 답은 ${a.totals.won}편인데, 게임이 번 돈(매출)을 숫자로 말한 답은 ${a.totals.revenue || 0}편.` : '') +
       (MODEL_LINE ? ` ${MODEL_LINE}` : '') +
+      (BW.length > 1 ? ` ${weekLead()} ${weekRows().join(' / ')}.` : '') +
       ' 이 사이트는 그 빈칸(확률과 금액)을 직접 돌려서 보게 함.',
   ].join('\n');
   const home = readFileSync(join(OUT, 'index.html'), 'utf8');

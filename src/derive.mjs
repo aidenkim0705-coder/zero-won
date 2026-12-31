@@ -23,6 +23,6 @@ writeFileSync(join(ROOT, 'data/derived.json'), JSON.stringify({
   category: { key: cat.key, name: cat.name },
   ...latest,
   // 여러 주를 합쳐 센 값: '세어 보니'의 큰 숫자에 씀
-  allWeeks: { weeks: all.weeks, totals: all.totals, byModel: all.byModel, evidence: { odds: all.evidence.odds.slice(0, 5), won: all.evidence.won.slice(0, 5), pity: all.evidence.pity.slice(0, 5), revenue: all.evidence.revenue.slice(0, 5) }, questions: all.questions.length },
+  allWeeks: { weeks: all.weeks, totals: all.totals, byModel: all.byModel, byWeek: weeks.map((w) => ({ week: w, ...analyze(load(w), { names }).totals })), evidence: { odds: all.evidence.odds.slice(0, 5), won: all.evidence.won.slice(0, 5), pity: all.evidence.pity.slice(0, 5), revenue: all.evidence.revenue.slice(0, 5) }, questions: all.questions.length },
 }, null, 1));
 console.log(`${latestWeek} 주: 답 ${latest.totals.answers}편, 게임 ${latest.gamesTotal}개. 합쳐서 ${all.weeks.length}주 ${all.totals.answers}편.`);

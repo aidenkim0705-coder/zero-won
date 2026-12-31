@@ -1,36 +1,43 @@
 {
- "slug": "zenless-zone-zero-2",
- "title": "젠레스 존 제로",
- "banner": "독점 채널",
- "top": "S급 에이전트",
- "want": "픽업 S급 에이전트 1명",
- "baseRate": 0.006,
- "hardPity": 90,
- "overallRate": 0.016,
- "featuredRate": 0.5,
- "unit": {
-  "name": "폴리크롬",
-  "perPull": 160
- },
- "pack": {
-  "name": "모노크롬 6,480개",
-  "amount": 6480,
-  "price": 119000
- },
- "event": null,
- "sources": [
-  {
-   "what": "S급 에이전트 기본 확률 0.600%, 90번째 보장, 보장을 포함한 종합 확률 1.600%, 픽업일 확률 50%, 픽업이 아니면 다음 S급 에이전트는 반드시 픽업, 1번에 폴리크롬 160개",
-   "by": "게임 안 신호 탐색 화면의 [상세]",
-   "url": null,
-   "read": null
+  "slug": "zenless-zone-zero-2",
+  "title": "젠레스 존 제로",
+  "banner": "독점 채널",
+  "top": "S급 에이전트",
+  "want": "픽업 S급 에이전트 1명",
+  "baseRate": 0.006,
+  "hardPity": 90,
+  "overallRate": 0.016,
+  "featuredRate": 0.5,
+  "unit": {
+    "name": "폴리크롬",
+    "perPull": 160
   },
-  {
-   "what": "인앱 구매 항목당 최고 ₩119,000. 이 값을 6,480개 묶음 가격으로 봄",
-   "by": "구글 플레이 표시",
-   "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.Nap&hl=ko&gl=KR",
-   "read": "2026-12-25"
-  }
- ],
- "caveat": "기본 확률 0.600%, 90번째 보장, 종합 확률 1.600%는 게임사가 게임 안에 공개한 숫자. 보장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률에 맞도록 계산해 넣음."
+  "pack": {
+    "name": "모노크롬 6,480개",
+    "amount": 6480,
+    "price": 119000
+  },
+  "event": null,
+  "sources": [
+    {
+      "what": "S급 에이전트 기본 확률 0.600%, 90번째 보장, 보장을 포함한 종합 확률 1.600%, 픽업일 확률 50%, 픽업이 아니면 다음 S급 에이전트는 반드시 픽업, 1번에 폴리크롬 160개",
+      "by": "게임 안 신호 탐색 화면의 [상세]",
+      "url": null,
+      "read": null
+    },
+    {
+      "what": "S급 에이전트 기본 확률 0.600%, 보장을 포함한 확률 1.600%, 90번 안에 보장, 픽업일 확률 50%, 픽업이 아니면 다음은 픽업 확정이 같은 숫자로 적혀 있음",
+      "by": "Icy Veins 안내 글(영어, 게임사 글 아님)",
+      "url": "https://www.icy-veins.com/zenless-zone-zero/exclusive-channel",
+      "read": "2026-12-31",
+      "check": true
+    },
+    {
+      "what": "인앱 구매 항목당 최고 ₩119,000. 이 값을 6,480개 묶음 가격으로 봄",
+      "by": "구글 플레이 표시",
+      "url": "https://play.google.com/store/apps/details?id=com.HoYoverse.Nap&hl=ko&gl=KR",
+      "read": "2026-12-25"
+    }
+  ],
+  "caveat": "기본 확률 0.600%, 90번째 보장, 종합 확률 1.600%는 게임사가 게임 안에 공개한 숫자. 보장 직전에 확률이 오르는 구간은 공개되지 않아, 종합 확률에 맞도록 계산해 넣음. 게임 밖 안내 글로 다시 맞춰 본 숫자와 맞춰 보지 못한 숫자는 출처 줄에 따로 적음."
 }
