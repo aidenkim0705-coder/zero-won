@@ -1,6 +1,6 @@
 // 정적 사이트 만들기: data/derived.json(AI 답을 센 값) + data/gacha(게임사 공개 확률) + data/store(스토어 표시 가격) → site/
 // 페이지마다 제목, 설명, 공유 그림, 본문을 첫 HTML에 다 넣음. 브라우저 스크립트는 손잡이와 저장만 맡음.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { distribution, runToEnd, mulberry32, receiptRows, pricePerPull, won, newState } from './gacha.mjs';
@@ -113,7 +113,7 @@ ${STATUS && STATUS.ok === false ? '' : staleBanner()}
 <p>출처: <a href="${GR}" rel="noopener">GenRank.com</a>. AI 6곳(${D.models.map(esc).join(', ')})의 답은 GenRank.com이 ${WL}에 측정한 것이고, 세어 본 숫자는 이 사이트가 그 답 원문을 센 것.</p>
 <p>다음 측정은 ${md(NEXT)}(일). 새 주 자료가 나오면 다시 받아 이 화면을 새로 만듦.</p>
 <p>스토어 가격은 한국에서 구글 플레이 앱 페이지를 ${md(PLAY.read)}에 직접 열어 읽은 표시. 확률과 천장 횟수는 게임사가 공개한 글에서 ${md(PLAY.read)}에 읽은 숫자이고, 게임 안 화면에만 있어 확인하지 못한 값은 ‘이 숫자는 어디서 왔나’에 따로 적음.</p>
-<p><a href="${cUrl()}">모바일 게임 전체</a> · ${REPO ? `<a href="${REPO}#readme" rel="noopener">만든 방법과 코드</a> · ` : ''}만든 사람 theak</p>
+<p><a href="${cUrl()}">모바일 게임 전체</a> · <a href="${url('demo/')}">시연 영상</a> · ${REPO ? `<a href="${REPO}#readme" rel="noopener">만든 방법과 코드</a> · ` : ''}만든 사람 theak</p>
 </footer>
 </div>
 <script type="application/json" id="zw-data">${JSON.stringify(data || {}).replace(/</g, '\\u003c')}</script>
@@ -483,6 +483,46 @@ ${ledgerSection()}
   page({ path: `c/${D.category.key}/`, title, desc, og: 'c-' + D.category.key, body, data: {}, head: `${D.category.name}: AI 답 ${t.answers}편에서 결제 이야기를 셈`, sub: `뽑기를 말한 답 ${t.gacha}편 · 확률을 숫자로 말한 답 ${t.odds}편` });
 }
 
+// 시연 영상 쪽: 처음부터 끝까지 써 보는 화면 녹화(media/demo.mp4)와, 영상에 나오는 순서를 글로 적은 것.
+const DEMO = { shot: '2027-01-01', len: '1분 46초', iso: 'PT1M46S' };
+function demoPage() {
+  const steps = [
+    ['첫 화면', 'AI가 추천해서 깐 게임, 결제 전에 여는 곳. 뽑기 기계가 먼저 나옴.'],
+    ['손잡이를 한 바퀴 돌리면 한 번', '손가락으로 두 바퀴 돌려 두 번 뽑음. 몇 번째인지와 보장까지 남은 횟수가 바로 바뀜.'],
+    ['열 번', '“열 번”을 눌러 12번째까지 감.'],
+    ['나올 때까지', '“나올 때까지”를 누르면 픽업이 나올 때까지 대신 돌림. 이 녹화에서는 80번째에 나옴.'],
+    ['영수증', '돌린 횟수 80번, 실제였다면 235,062원, 낸 돈 0원. 추천한 AI 답의 원문과 GenRank.com 링크, 측정 주가 같이 찍힘.'],
+    ['내 결제창 가격으로 다시 계산', '가격 칸에 141,000을 넣으면 뽑기 1번 값이 2,938원에서 3,481원으로 바뀜.'],
+    ['이번 달 한도 정하기', '30000을 넣고 저장하면 그 돈으로 몇 번인지 나옴.'],
+    ['오늘은 안 지르고 닫기', '“참은 돈에 더하기”를 누르면 영수증 금액이 장부의 참은 돈에 쌓임.'],
+    ['숫자마다 읽은 곳과 날짜', '“이 숫자는 어디서 왔나”를 내려 봄. 게임사 확률 안내문, 충전 센터, 스토어에서 읽은 값과 확인하지 못한 값이 갈라 적혀 있음.'],
+    ['세어 보니', 'AI 답을 세어 본 결과와, AI가 답에 붙인 글을 열어 본 결과.'],
+    ['게임을 바꾸면 전부 바뀜', '붕괴: 스타레일로 바꾸고 열 번 돌림.'],
+    ['확률표가 없는 게임', '브롤스타즈 쪽에서 숫자 셋(0.7%, 200번, 2,400원)을 넣고 돌림. 이 셋은 영상에 쓴 예시 숫자이고 브롤스타즈의 실제 값이 아님.'],
+    ['폰에서는 엎어 두기', '“폰 엎어 두기”를 누름. 녹화한 컴퓨터에는 방향 센서가 없어 손가락으로 하라는 안내가 뜨는 것까지 나옴.'],
+  ];
+  const title = `시연 영상: 처음부터 끝까지 써 보기 | ${NAME}`;
+  const desc = `${NAME}을 휴대폰 크기 화면에서 처음부터 끝까지 써 보는 ${DEMO.len} 영상. 손잡이 돌리기, 나올 때까지, 영수증, 한도, 참은 돈, 숫자를 읽은 곳, 게임 바꾸기, 확률표 없는 게임. 출처: GenRank.com`;
+  const body = `<main class="demo">
+<section>
+<h1>시연 영상: 처음부터 끝까지 써 보기</h1>
+<p class="who">${DEMO.len} · ${md(DEMO.shot)}에 녹화 · 소리 없음 · ${src(grC(), 'GenRank.com 모바일 게임 분야')}</p>
+<video controls playsinline preload="metadata" poster="${url('demo/demo.jpg')}" src="${url('demo/demo.mp4')}">영상이 열리지 않으면 <a href="${url('demo/demo.mp4')}">파일로 받기</a>.</video>
+<p class="note">휴대폰 크기 화면을 컴퓨터에서 녹화한 것. 화면의 숫자는 12월 27일 주 측정 자료이고, 뽑기 결과는 돌릴 때마다 달라짐. 폰을 눕혀 돌리기와 엎어 두기는 방향 센서가 있는 폰에서만 되어 영상에는 안내가 뜨는 데까지만 나옴.</p>
+</section>
+<section>
+<h2>영상에 나오는 순서</h2>
+<ol>
+${steps.map(([h, t]) => `<li><b>${esc(h)}</b>: ${esc(t)}</li>`).join('\n')}
+</ol>
+<p><a class="btn" href="${url()}">직접 돌려 보기</a></p>
+</section>
+</main>`;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'VideoObject', name: title, description: desc, thumbnailUrl: abs('demo/demo.jpg'), contentUrl: abs('demo/demo.mp4'), uploadDate: DEMO.shot + 'T14:30:00+09:00', duration: DEMO.iso, inLanguage: 'ko' };
+  page({ path: 'demo/', title, desc, og: 'demo', body, data: {}, jsonld, head: '시연 영상: 처음부터 끝까지', sub: `휴대폰 크기 화면에서 써 보는 ${DEMO.len}` });
+  for (const f of ['demo.mp4', 'demo.jpg']) cpSync(join(ROOT, 'media', f), join(OUT, 'demo', f));
+}
+
 // ---------- 만들기 ----------
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
@@ -491,6 +531,7 @@ for (const g of D.games) (RULES[g.slug] ? machinePage(g, { home: false }) : plai
 for (const g of PAST) if (!RULES[g.slug]) plainGamePage(g);
 for (const q of D.questions) questionPage(q);
 categoryPage();
+demoPage();
 
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${esc(SITE + BASE + p.path.split('/').map(enc).join('/'))}</loc><lastmod>${WEEK}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${abs('sitemap.xml')}\n`);
@@ -541,6 +582,7 @@ function readmeGen() {
     `| \`/g/{게임}/\` | 게임별 기계와 그 게임을 추천한 AI의 말, AI가 읽은 글. 이번 주 답 3편 이상인 게임 ${D.games.length}개와, 받아 둔 주를 합쳐 3편 이상인 게임 ${PAST.filter((g) => !RULES[g.slug]).length}개 | ${D.games.length + PAST.filter((g) => !RULES[g.slug]).length} |`,
     `| \`/q/{질문}/\` | 질문별로 AI 6곳이 결제·뽑기·확률을 말했는지 | ${D.questions.length} |`,
     `| \`/c/${D.category.key}/\` | 분야 전체 | 1 |`,
+    '| `/demo/` | 처음부터 끝까지 써 보는 시연 영상과 영상에 나오는 순서 | 1 |',
     '',
     `${WL} 자료로 모두 ${pages.length}쪽. 첫 화면 HTML에 든 GenRank.com 링크는 ${links}개.`,
   ].join('\n');

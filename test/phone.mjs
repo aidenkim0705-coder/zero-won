@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, process.env.OUT || 'site');
 const BASE = process.env.BASE || '/';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
 
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -24,7 +24,7 @@ const origin = `http://localhost:${server.address().port}`;
 const pagesList = JSON.parse(readFileSync(join(DIR, 'pages.json'), 'utf8'));
 const pick = (re) => pagesList.find((p) => re.test(p.path)).path;
 const custom = pagesList.filter((p) => /^g\//.test(p.path)).map((p) => p.path).find((p) => /"custom":true/.test(readFileSync(join(DIR, p, 'index.html'), 'utf8')));
-const TARGETS = { 첫화면: '', 게임: custom, 질문: pick(/^q\//), 분야: pick(/^c\//) };
+const TARGETS = { 첫화면: '', 게임: custom, 질문: pick(/^q\//), 분야: pick(/^c\//), 시연: 'demo/' };
 const WIDTHS = [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1280, 800]];
 
 const fails = [];
@@ -115,6 +115,8 @@ await page.click('#pall');
 flow['내 숫자로도 끝까지 돌아감'] = /원하는 것 1개나옴/.test(await page.textContent('#paper'));
 const r404 = await page.goto(origin + BASE + 'g/none/', { waitUntil: 'load' });
 flow['없는 주소는 안내 화면'] = r404.status() === 404 && /없는 주소/.test(await page.textContent('h1'));
+await page.goto(origin + BASE + 'demo/', { waitUntil: 'load' });
+flow['시연 영상 쪽에 영상과 순서 13가지'] = (await page.locator('video[src$="demo.mp4"]').count()) === 1 && (await page.locator('.demo ol li').count()) === 13 && existsSync(join(DIR, 'demo', 'demo.mp4'));
 for (const [what, ok] of Object.entries(flow)) check(ok, '써 보기 실패: ' + what);
 await ctx.close();
 await browser.close();

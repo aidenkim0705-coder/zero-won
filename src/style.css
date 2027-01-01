@@ -131,3 +131,7 @@ footer.end p{margin:0 0 6px}
 
 .pastlist{line-height:2.1;font-size:15px}
 .pastlist a{display:inline-block;min-height:var(--tap);line-height:var(--tap)}
+/* 시연 영상 쪽 */
+.demo video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin:14px 0 10px;border:2px solid var(--ink);border-radius:10px;background:var(--receipt)}
+.demo ol{margin:8px 0 18px;padding-left:24px}
+.demo li{margin:10px 0}
