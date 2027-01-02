@@ -113,6 +113,15 @@ blockquote footer{font-size:13px;color:var(--ink-soft);margin-top:3px}
 .stale{border:1.5px solid var(--machine);padding:10px 12px;margin:14px 0 0;font-size:14px}
 footer.end{padding:22px 0 0;font-size:13px;color:var(--ink-soft)}
 footer.end p{margin:0 0 6px}
+footer.end .state{font-size:13px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0;font-size:14px}
+.kv dt{color:var(--ink-soft)}
+.kv dd{margin:0;font-family:var(--mono);text-align:right}
+.state-page .ex{border-top:1px dashed var(--rule);padding:10px 0 2px}
+.state-page .ex .stale{margin:6px 0}
+.find-row{display:grid;gap:6px;font-size:14px}
+.find .note{min-height:1.5em}
+.find .rows{margin-top:4px}
 .qr{display:none}
 
 @media (min-width:600px){

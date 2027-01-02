@@ -13,7 +13,8 @@
     "build": "node src/build.mjs",
     "og": "node src/og.mjs",
     "start": "node src/serve.mjs",
-    "test": "node test/phone.mjs",
+    "test": "node test/fetch.mjs && node test/phone.mjs",
+    "shots": "node test/shots.mjs",
     "week": "npm run fetch && npm run sources && npm run derive && npm run build && npm run og"
   },
   "devDependencies": {

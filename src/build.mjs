@@ -19,7 +19,9 @@ const D = read('data/derived.json');
 const PLAY = read('data/store/play.json');
 // AI가 답에 붙인 글을 직접 열어 센 결과(src/sources.mjs). 아직 없으면 그 줄들은 빠짐
 const S = existsSync(join(ROOT, 'data/sources.json')) ? read('data/sources.json') : null;
-const STATUS = existsSync(join(ROOT, 'data/status.json')) ? read('data/status.json') : null;
+// 자료를 받은 결과(src/fetch.mjs가 씀). STATUS_FILE은 검사(test/fetch.mjs)가 안 될 때의 화면을 만들어 볼 때만 줌
+const STATUS_FILE = process.env.STATUS_FILE || join(ROOT, 'data/status.json');
+const STATUS = existsSync(STATUS_FILE) ? JSON.parse(readFileSync(STATUS_FILE, 'utf8')) : null;
 const RULES = Object.fromEntries(readdirSync(join(ROOT, 'data/gacha')).filter((f) => f.endsWith('.json')).map((f) => { const r = read('data/gacha/' + f); return [r.slug, r]; }));
 const CSS = readFileSync(join(ROOT, 'src/style.css'), 'utf8');
 const LIB = readFileSync(join(ROOT, 'src/gacha.mjs'), 'utf8').replace(/^export /gm, '');
@@ -52,7 +54,7 @@ const cUrl = () => url(`c/${enc(D.category.key)}/`);
 const grE = (slug) => `${GR}/e/${enc(slug)}`;
 const grQ = (slug) => `${GR}/q/${enc(slug)}`;
 const grC = () => `${GR}/c/${enc(D.category.key)}`;
-const src = (href, what = 'GenRank.com에서 보기') => `<a class="src" href="${esc(href)}" rel="noopener">${esc(what)}</a>`;
+const src = (href, what = 'GenRank.com 페이지') => `<a class="src" href="${esc(href)}" rel="noopener">${esc(what)}</a>`;
 const Q = Object.fromEntries(D.questions.map((q) => [q.slug, q]));
 const G = Object.fromEntries(D.games.map((g) => [g.slug, g]));
 // 스토어 가격: 한국에서 구글 플레이 앱 페이지를 직접 열어 읽어 둔 값(data/store/play.json)이 먼저,
@@ -112,6 +114,7 @@ ${STATUS && STATUS.ok === false ? '' : staleBanner()}
 <footer class="end">
 <p>출처: <a href="${GR}" rel="noopener">GenRank.com</a>. AI 6곳(${D.models.map(esc).join(', ')})의 답은 GenRank.com이 ${WL}에 측정한 것이고, 세어 본 숫자는 이 사이트가 그 답 원문을 센 것.</p>
 <p>다음 측정은 ${md(NEXT)}(일). 새 주 자료가 나오면 다시 받아 이 화면을 새로 만듦.</p>
+${stateLine()}
 <p>스토어 가격은 한국에서 구글 플레이 앱 페이지를 ${md(PLAY.read)}에 직접 열어 읽은 표시. 확률과 천장 횟수는 게임사가 공개한 글에서 ${md(PLAY.read)}에 읽은 숫자이고, 게임 안 화면에만 있어 확인하지 못한 값은 ‘이 숫자는 어디서 왔나’에 따로 적음.</p>
 <p><a href="${cUrl()}">모바일 게임 전체</a> · <a href="${url('demo/')}">시연 영상</a> · ${REPO ? `<a href="${REPO}#readme" rel="noopener">만든 방법과 코드</a> · ` : ''}만든 사람 theak</p>
 </footer>
@@ -130,8 +133,20 @@ ${CLIENT}</script>
 }
 
 // 새 주 자료를 못 받았을 때, 자료가 견본일 때 화면에서 알림
+// 자료를 받다가 안 된 까닭 세 가지를 갈라 화면에 알림: 느린 응답, 빈 결과, API 오류 (src/fetch.mjs가 data/status.json에 적음)
+const WHY = { slow: '느린 응답: GenRank.com API가 20초 안에 답하지 않아', empty: '빈 결과: GenRank.com API가 준 새 주 응답이 비어 있어', quota: 'API 오류: 오늘 치 API 한도를 다 써서', network: 'API 오류: GenRank.com API에 닿지 못해', api: 'API 오류: GenRank.com API가 오류를 돌려주어' };
+const kst = (iso) => { if (!iso) return ''; const t = new Date(new Date(iso).getTime() + 9 * 3600e3); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`; };
+// 안 될 때 화면 맨 위에 나오는 글. st는 data/status.json의 내용
+const failLine = (st) => `${WHY[st.kind] || WHY.api} 새 주 자료를 받지 못함(${st.error || 'GenRank.com API 오류'}). ${WL} 자료로 보여 줌. ${st.at ? kst(st.at) + '에 받아 봄, ' : ''}내일 다시 받음.`;
+// 모든 쪽 아래에 두는 자료 상태 한 줄: 언제 받았고, 빈 응답과 느린 응답이 있었는지
+function stateLine() {
+  const more = `<a href="${url('state/')}">자료 상태 자세히</a>`;
+  if (!STATUS) return `<p class="state">자료 상태: 저장해 둔 ${WL} 자료로 만듦. ${more}</p>`;
+  if (STATUS.ok === false) return `<p class="state">자료 상태: ${esc(kst(STATUS.at))}에 새 주를 받지 못해 ${WL} 자료로 만듦. 까닭은 맨 위에 있음. ${more}</p>`;
+  return `<p class="state">자료 상태: ${esc(kst(STATUS.at))}에 GenRank.com API를 확인함. 빈 응답 ${STATUS.blank ?? 0}개, 느려서 다시 받은 응답 ${STATUS.slow ?? 0}건${STATUS.slowest ? `, 가장 오래 걸린 응답 ${(STATUS.slowest / 1000).toFixed(1)}초` : ''}. ${more}</p>`;
+}
 function staleBanner() {
-  if (STATUS && STATUS.ok === false) return `<p class="stale">새 주 자료를 받지 못함(${esc(STATUS.error || 'GenRank.com API 오류')}). ${WL} 자료로 보여 줌. ${esc(STATUS.at || '')}에 다시 받아 봄.</p>`;
+  if (STATUS && STATUS.ok === false) return `<p class="stale" id="fail">${esc(failLine(STATUS))} <a href="${url('state/')}">자료 상태</a></p>`;
   if (D.sample) return `<p class="stale">지금은 ${WL} 공개 답을 옮긴 견본 자료. GenRank.com API로 받은 자료가 들어오면 이 줄은 사라짐.</p>`;
   return '';
 }
@@ -171,11 +186,11 @@ const MACHINE_SVG = `<svg id="cab" viewBox="0 0 200 250" role="img" aria-label="
 
 function quotesHtml(g, n = 4) {
   if (!g.quotes.length) return `<p class="note">이번 주 답에서는 ${esc(g.name)} 이름만 나오고 설명 문장은 없었음.</p>`;
-  return g.quotes.slice(0, n).map((q) => `<blockquote><p>“${esc(q.text)}”</p><footer>${esc(q.model)}, “${esc(Q[q.q]?.text || q.q)}”에 한 답 · ${weekLabel(q.week)} · ${src(grQ(q.q), 'GenRank.com 원문')} · <a class="src" href="${qUrl(q.q)}">이 질문 세어 보기</a></footer></blockquote>`).join('\n');
+  return g.quotes.slice(0, n).map((q) => `<blockquote><p>“${esc(q.text)}”</p><footer>${esc(q.model)}, “${esc(Q[q.q]?.text || q.q)}”에 한 답 · ${weekLabel(q.week)} · ${src(grQ(q.q), 'GenRank.com의 이 질문 페이지')} · <a class="src" href="${qUrl(q.q)}">이 질문 세어 보기</a></footer></blockquote>`).join('\n');
 }
 
 function gameRows(list) {
-  return `<ol class="rows">` + list.map((g) => { const p = play(g.slug); return `<li><a class="name" href="${gUrl(g.slug)}">${esc(g.name)}</a><span class="max">${p ? '₩' + won(p.max) : noIap(g.slug) ? '인앱 구매 없음' : '안 읽음'}</span><span class="meta">AI ${aiCount(g)}곳 · 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))}${p ? ` · <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a>` : ''}</span></li>`; }).join('\n') + `</ol>`;
+  return `<ol class="rows">` + list.map((g) => { const p = play(g.slug); return `<li><a class="name" href="${gUrl(g.slug)}">${esc(g.name)}</a><span class="max">${p ? '₩' + won(p.max) : noIap(g.slug) ? '인앱 구매 없음' : '안 읽음'}</span><span class="meta">AI ${aiCount(g)}곳 · 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug), `GenRank.com의 ${g.name} 페이지`)}${p ? ` · <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a>` : ''}</span></li>`; }).join('\n') + `</ol>`;
 }
 
 function ledgerSection() {
@@ -189,8 +204,8 @@ function readShort(g) {
 }
 function saidLineOf(g) {
   const q = g.quotes.find((x) => x.gacha) || g.quotes.find((x) => x.pay) || g.quotes[0];
-  const quote = q ? `AI가 한 말: “${esc(q.text)}” <span class="src">${esc(q.model)}</span> ${src(grQ(q.q), 'GenRank.com 원문')}<br>` : '';
-  return `${quote}AI 답 ${g.answers}편이 ${esc(josa(g.name, '을', '를'))} 추천. 그 문장에서 뽑기를 말한 답 ${g.lineGacha}편, 확률을 숫자로 말한 답 ${g.lineOdds || 0}편, 얼마 드는지 말한 답 ${g.lineWon || 0}편. ${wlOf(g)}, ${src(grE(g.slug), 'GenRank.com')}${readShort(g)}`;
+  const quote = q ? `AI가 한 말: “${esc(q.text)}” <span class="src">${esc(q.model)}</span> ${src(grQ(q.q), 'GenRank.com의 이 질문 페이지')}<br>` : '';
+  return `${quote}AI 답 ${g.answers}편이 ${esc(josa(g.name, '을', '를'))} 추천. 그 문장에서 뽑기를 말한 답 ${g.lineGacha}편, 확률을 숫자로 말한 답 ${g.lineOdds || 0}편, 얼마 드는지 말한 답 ${g.lineWon || 0}편. ${wlOf(g)}, ${src(grE(g.slug), `GenRank.com의 ${g.name} 페이지`)}${readShort(g)}`;
 }
 
 // AI 답에 빠져 있던 것(확률, 천장, 금액)을 그대로 되묻는 문장. 복사해서 쓰던 AI에 붙여 넣음.
@@ -227,10 +242,10 @@ ${MACHINE_SVG}
 <div class="sub"><button id="tilt">폰 돌려서 뽑기</button><button id="flip">폰 엎어 두기</button><button id="sound">소리 켜기</button><button id="again" hidden>처음부터</button></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 ${FACT_LINE}
-<p class="hint">손잡이를 손가락으로 한 바퀴 돌리면 한 번 뽑힘. 목표는 ${esc(rule.want)}. 폰을 엎어 두면 대신 끝까지 돌림.</p>
+<p class="hint">손잡이를 한 바퀴 돌리면 한 번. 목표는 ${esc(rule.want)}.</p>
 <p class="mini"><a href="#ledger" id="mini-led">내 장부: 영수증 0장 · 참은 돈 0원</a><span>다음 측정 ${md(NEXT)}${rule.event ? ` · 픽업 끝 ${md(rule.event.ends)}` : ''}</span></p>
 <p class="qr">휴대폰으로 열면 폰을 책상에 눕혀 손잡이처럼 돌릴 수 있음: ${esc(abs(path))}</p>
-<p class="note">${esc(g.name)}: AI ${aiCount(g)}곳 추천, 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug))} · ${src(grC(), '모바일 게임 분야')}</p>
+<p class="note">${esc(g.name)}: AI ${aiCount(g)}곳 추천, 답 ${g.answers}편 · ${WL} · ${src(grE(g.slug), `GenRank.com의 ${g.name} 페이지`)} · ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</p>
 </section>
 <div>
 <section id="receipt">
@@ -303,7 +318,7 @@ const readClause = () => { const a = S.all; return `AI가 답에 붙인 출처�
 // 게임 쪽: 그 게임 이름이 나오는 글을 몇 개 읽었고, 이름 가까이에 확률·천장 숫자가 적힌 글이 몇 개인가
 const readLine = (g) => {
   const x = srcOf(g.slug); if (!x) return '';
-  return `<li>AI가 답에 붙인 글 가운데 ${esc(josa(g.name, '이', '가'))} 나오는 글 <b>${x.pages}</b>개를 직접 열어 읽음. 이 게임 이름 가까이에 뽑기 확률이 숫자로 적힌 글은 <b>${x.odds}</b>개, 천장 횟수가 적힌 글은 <b>${x.pity}</b>개.<ul class="weeks">${x.list.slice(0, 3).map((y) => `<li>${pageLink(y)} <span class="src">${esc(y.domain)} · 붙인 답 ${y.answers}편${y.odds ? ` · 확률 “${esc(y.odds)}”` : ''}${y.pity ? ` · 천장 “${esc(y.pity)}”` : ''}</span></li>`).join('')}</ul><span class="src">${readWhen()}</span> ${src(grE(g.slug))}</li>`;
+  return `<li>AI가 답에 붙인 글 가운데 ${esc(josa(g.name, '이', '가'))} 나오는 글 <b>${x.pages}</b>개를 직접 열어 읽음. 이 게임 이름 가까이에 뽑기 확률이 숫자로 적힌 글은 <b>${x.odds}</b>개, 천장 횟수가 적힌 글은 <b>${x.pity}</b>개.<ul class="weeks">${x.list.slice(0, 3).map((y) => `<li>${pageLink(y)} <span class="src">${esc(y.domain)} · 붙인 답 ${y.answers}편${y.odds ? ` · 확률 “${esc(y.odds)}”` : ''}${y.pity ? ` · 천장 “${esc(y.pity)}”` : ''}</span></li>`).join('')}</ul><span class="src">${readWhen()}</span> ${src(grE(g.slug), `GenRank.com의 ${g.name} 페이지`)}</li>`;
 };
 const readRow = (g) => {
   const y = srcOf(g.slug)?.list?.[0]; if (!y) return '';
@@ -312,13 +327,13 @@ const readRow = (g) => {
 const sourcesItems = () => {
   if (!S) return '';
   const t = D.allWeeks?.totals || D.totals, top = S.oddsPages[0];
-  return `<li>${esc(readClause())} AI가 읽은 글부터 번 돈 이야기가 많고 확률 이야기는 드묾.${top ? ` 확률이 적힌 글 가운데 가장 많이 붙은 글은 ${pageLink(top)}(${esc(top.domain)}). 이 글을 붙인 답 ${top.answers}편${t.odds === 0 ? ' 가운데 확률을 숫자로 옮긴 답은 0편' : ''}.` : ''} <span class="src">${readWhen()}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>
-${S.play.read ? `<li>${esc(playClause(t))} 가격이 적힌 페이지를 출처로 붙이고도 가격은 옮기지 않음. <span class="src">${readWhen()}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}`;
+  return `<li>${esc(readClause())} AI가 읽은 글부터 번 돈 이야기가 많고 확률 이야기는 드묾.${top ? ` 확률이 적힌 글 가운데 가장 많이 붙은 글은 ${pageLink(top)}(${esc(top.domain)}). 이 글을 붙인 답 ${top.answers}편${t.odds === 0 ? ' 가운데 확률을 숫자로 옮긴 답은 0편' : ''}.` : ''} <span class="src">${readWhen()}</span> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>
+${S.play.read ? `<li>${esc(playClause(t))} 가격이 적힌 페이지를 출처로 붙이고도 가격은 옮기지 않음. <span class="src">${readWhen()}</span> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>` : ''}`;
 };
 
 // 첫 화면 단추 바로 아래에 두는 핵심 사실 한 줄: 여러 주를 받았을 때만
 const FACT_LINE = D.allWeeks && D.allWeeks.weeks.length > 1
-  ? `<p class="fact">${D.allWeeks.weeks.length}주 동안 AI 답 <b>${D.allWeeks.totals.answers}</b>편 가운데 내가 낼 돈을 숫자로 말한 답은 <b>${D.allWeeks.totals.won}</b>편, 뽑기 확률을 숫자로 말한 답은 <b>${D.allWeeks.totals.odds}</b>편.${S?.play?.read ? ` 가격대가 적힌 구글 플레이 페이지를 출처로 붙인 답은 <b>${S.play.answers}</b>편.` : ` 게임이 번 돈을 숫자로 말한 답은 <b>${D.allWeeks.totals.revenue || 0}</b>편.`} 그래서 여기서 직접 돌려 봄. <a class="src" href="${url()}#found">세어 본 것</a> ${src(grC(), 'GenRank.com')}</p>`
+  ? `<p class="fact">AI 답 <b>${D.allWeeks.totals.answers}</b>편 가운데 내가 낼 돈을 숫자로 말한 답 <b>${D.allWeeks.totals.won}</b>편, 뽑기 확률을 숫자로 말한 답 <b>${D.allWeeks.totals.odds}</b>편. 그래서 여기서 직접 돌려 봄. <a class="src" href="${url()}#found">세어 본 것</a> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</p>`
   : '';
 // 주마다 따로 센 값을 글 한 줄씩으로
 const BW = D.allWeeks?.byWeek || [];
@@ -351,20 +366,31 @@ function foundSection() {
   return `<section id="found">
 <h2>세어 보니</h2>
 <ol class="found">
-<li>모바일 게임 질문 ${D.questions.length}개에 AI 6곳이 한 답 <b>${t.answers}</b>편 가운데 과금이나 결제라는 말이 나온 답은 <b>${t.pay}</b>편(‘무과금으로 된다’ 포함), 뽑기를 말한 답은 <b>${t.gacha}</b>편. 확률을 숫자로 말한 답은 <b>${t.odds}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${t.won}</b>편.${t.revenue ? ` 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${t.revenue}</b>편.` : ''} <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>
-${D.allWeeks && D.allWeeks.weeks.length > 1 ? (() => { const a = D.allWeeks, e = a.evidence.odds[0] || a.evidence.won[0], r = (a.evidence.revenue || [])[0]; return `<li>${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주 치 답 <b>${a.totals.answers}</b>편으로 넓혀 세면 뽑기를 말한 답 <b>${a.totals.gacha}</b>편, 확률을 숫자로 말한 답 <b>${a.totals.odds}</b>편, 얼마가 드는지 숫자로 말한 답 <b>${a.totals.won}</b>편.${e ? ` 숫자를 말한 답의 한 줄: “${esc(e.text)}” <span class="src">${esc(e.model)}, ${weekLabel(e.week)}</span> ${src(grQ(e.q), 'GenRank.com 원문')}` : ''} ${src(grC(), 'GenRank.com 모바일 게임')}</li>${a.totals.revenue ? `\n<li>같은 ${a.totals.answers}편 가운데 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${a.totals.revenue}</b>편. 게임이 얼마를 벌었는지는 말하고, 내가 얼마를 내게 되는지는 말하지 않음.${r ? ` 한 줄: “${esc(r.text)}” <span class="src">${esc(r.model)}, ${weekLabel(r.week)}</span> ${src(grQ(r.q), 'GenRank.com 원문')}` : ''}</li>` : ''}`; })() : ''}
+<li>모바일 게임 질문 ${D.questions.length}개에 AI 6곳이 한 답 <b>${t.answers}</b>편 가운데 과금이나 결제라는 말이 나온 답은 <b>${t.pay}</b>편(‘무과금으로 된다’ 포함), 뽑기를 말한 답은 <b>${t.gacha}</b>편. 확률을 숫자로 말한 답은 <b>${t.odds}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${t.won}</b>편.${t.revenue ? ` 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${t.revenue}</b>편.` : ''} <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>
+${D.allWeeks && D.allWeeks.weeks.length > 1 ? (() => { const a = D.allWeeks, e = a.evidence.odds[0] || a.evidence.won[0], r = (a.evidence.revenue || [])[0]; return `<li>${weekLabel(a.weeks[0])}부터 ${a.weeks.length}주 치 답 <b>${a.totals.answers}</b>편으로 넓혀 세면 뽑기를 말한 답 <b>${a.totals.gacha}</b>편, 확률을 숫자로 말한 답 <b>${a.totals.odds}</b>편, 얼마가 드는지 숫자로 말한 답 <b>${a.totals.won}</b>편.${e ? ` 숫자를 말한 답의 한 줄: “${esc(e.text)}” <span class="src">${esc(e.model)}, ${weekLabel(e.week)}</span> ${src(grQ(e.q), 'GenRank.com의 이 질문 페이지')}` : ''} ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>${a.totals.revenue ? `\n<li>같은 ${a.totals.answers}편 가운데 게임이 번 돈(매출)을 숫자로 말한 답은 <b>${a.totals.revenue}</b>편. 게임이 얼마를 벌었는지는 말하고, 내가 얼마를 내게 되는지는 말하지 않음.${r ? ` 한 줄: “${esc(r.text)}” <span class="src">${esc(r.model)}, ${weekLabel(r.week)}</span> ${src(grQ(r.q), 'GenRank.com의 이 질문 페이지')}` : ''}</li>` : ''}`; })() : ''}
 ${sourcesItems()}
-${weekDiff() ? `<li>${esc(diffText(weekDiff()))} 일요일 측정마다 이 목록이 바뀜. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
-${BW.length > 1 ? `<li>${weekLead()}<ul class="weeks">${weekRows().map((r) => `<li>${esc(r)}</li>`).join('')}</ul><span class="src">주별 측정</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
-${MODEL_LINE ? `<li>${esc(MODEL_LINE)} 확률이나 금액을 숫자로 말한 곳은 그 가운데에도 ${D.allWeeks.totals.odds + D.allWeeks.totals.won ? '드묾' : '없음'}. <span class="src">${weekLabel(D.allWeeks.weeks[0])}부터 ${WL}까지</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''}
-${(() => { const sum = MACHINES.reduce((a, m) => a + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0); const n = MACHINES.reduce((a, m) => a + m.answers, 0); const w = MACHINES.reduce((a, m) => a + (m.lineWon || 0), 0); return MACHINES.length > 1 ? `<li>이번 주 AI가 추천한 게임 가운데 확률표를 옮겨 둔 ${MACHINES.length}개(${MACHINES.map((m) => `<a href="${m === HOME ? url() : gUrl(m.slug)}">${esc(RULES[m.slug].title)}</a>`).join(', ')})에서 픽업을 하나씩 뽑으면 평균 합계 <b>${won(sum)}</b>원. 이 게임들을 추천한 답 ${n}편 가운데 금액을 말한 답은 <b>${w}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임')}</li>` : ''; })()}
-${pity ? `<li>‘천장’이라는 말이 나온 답은 <b>${t.pity}</b>편: “${esc(pity.text)}” 몇 번째가 천장인지는 말하지 않음. <span class="src">${esc(pity.model)}, ${weekLabel(pity.week)}</span> ${src(grQ(pity.q), 'GenRank.com 원문')}</li>` : ''}
-<li>${esc(storeLead())} 한 번에 살 수 있는 가장 비싼 항목은 가운데값 <b>₩${won(mid)}</b>, 10만 원이 넘는 게임이 <b>${over}</b>개. 가장 비싼 건 <a href="${gUrl(top.slug)}">${esc(top.name)}</a> ₩${won(play(top.slug).max)}. <span class="src">${md(PLAY.read)}에 읽은 스토어 표시, ${WL} 답</span> ${src(grE(top.slug))}</li>
-<li>“무과금으로도 할 만한 모바일 게임”을 물은 답 ${Q['gaming-mobile-best-general']?.answers ?? 0}편 가운데 뽑기를 말한 답은 <b>${Q['gaming-mobile-best-general']?.gacha ?? 0}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${Q['gaming-mobile-best-general']?.won ?? 0}</b>편. <span class="src">${WL}</span> ${src(grQ('gaming-mobile-best-general'), 'GenRank.com 원문')} · <a class="src" href="${qUrl('gaming-mobile-best-general')}">이 질문 세어 보기</a></li>
+${weekDiff() ? `<li>${esc(diffText(weekDiff()))} 일요일 측정마다 이 목록이 바뀜. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>` : ''}
+${BW.length > 1 ? `<li>${weekLead()}<ul class="weeks">${weekRows().map((r) => `<li>${esc(r)}</li>`).join('')}</ul><span class="src">주별 측정</span> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>` : ''}
+${MODEL_LINE ? `<li>${esc(MODEL_LINE)} 확률이나 금액을 숫자로 말한 곳은 그 가운데에도 ${D.allWeeks.totals.odds + D.allWeeks.totals.won ? '드묾' : '없음'}. <span class="src">${weekLabel(D.allWeeks.weeks[0])}부터 ${WL}까지</span> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>` : ''}
+${(() => { const sum = MACHINES.reduce((a, m) => a + distribution(RULES[m.slug]).mean * pricePerPull(RULES[m.slug]), 0); const n = MACHINES.reduce((a, m) => a + m.answers, 0); const w = MACHINES.reduce((a, m) => a + (m.lineWon || 0), 0); return MACHINES.length > 1 ? `<li>이번 주 AI가 추천한 게임 가운데 확률표를 옮겨 둔 ${MACHINES.length}개(${MACHINES.map((m) => `<a href="${m === HOME ? url() : gUrl(m.slug)}">${esc(RULES[m.slug].title)}</a>`).join(', ')})에서 픽업을 하나씩 뽑으면 평균 합계 <b>${won(sum)}</b>원. 이 게임들을 추천한 답 ${n}편 가운데 금액을 말한 답은 <b>${w}</b>편. <span class="src">${WL}</span> ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</li>` : ''; })()}
+${pity ? `<li>‘천장’이라는 말이 나온 답은 <b>${t.pity}</b>편: “${esc(pity.text)}” 몇 번째가 천장인지는 말하지 않음. <span class="src">${esc(pity.model)}, ${weekLabel(pity.week)}</span> ${src(grQ(pity.q), 'GenRank.com의 이 질문 페이지')}</li>` : ''}
+<li>${esc(storeLead())} 한 번에 살 수 있는 가장 비싼 항목은 가운데값 <b>₩${won(mid)}</b>, 10만 원이 넘는 게임이 <b>${over}</b>개. 가장 비싼 건 <a href="${gUrl(top.slug)}">${esc(top.name)}</a> ₩${won(play(top.slug).max)}. <span class="src">${md(PLAY.read)}에 읽은 스토어 표시, ${WL} 답</span> ${src(grE(top.slug), `GenRank.com의 ${top.name} 페이지`)}</li>
+<li>“무과금으로도 할 만한 모바일 게임”을 물은 답 ${Q['gaming-mobile-best-general']?.answers ?? 0}편 가운데 뽑기를 말한 답은 <b>${Q['gaming-mobile-best-general']?.gacha ?? 0}</b>편, 얼마가 드는지 숫자로 말한 답은 <b>${Q['gaming-mobile-best-general']?.won ?? 0}</b>편. <span class="src">${WL}</span> ${src(grQ('gaming-mobile-best-general'), 'GenRank.com의 이 질문 페이지')} · <a class="src" href="${qUrl('gaming-mobile-best-general')}">이 질문 세어 보기</a></li>
 </ol>
 </section>`;
 }
 
+// 내가 깐 게임 찾기: 이름을 치면 게임 쪽으로 가는 줄이 나오고, 없으면 없다고 알림(빈 결과)
+const ALIAS = read('data/names.json').games;
+const FIND = () => [...D.games, ...PAST.filter((g) => !D.games.some((x) => x.slug === g.slug))].map((g) => ({ n: g.name, a: (ALIAS[g.slug]?.aliases || []).join(' '), u: gUrl(g.slug), c: g.answers, m: RULES[g.slug] ? 1 : 0, w: wlOf(g), e: grE(g.slug) }));
+function findSection() {
+  return `<section class="find" id="find-box">
+<h2>내가 깐 게임 찾기</h2>
+<label class="find-row" for="find">게임 이름 <input id="find" type="search" autocomplete="off" enterkeyhint="search" placeholder="예: 원신"></label>
+<p class="note" id="find-out" aria-live="polite">${D.allWeeks.weeks.length}주 동안 AI 답 3편 이상에 나온 게임 ${FIND().length}개 가운데서 찾음.</p>
+<ol class="rows" id="find-list" hidden></ol>
+</section>`;
+}
 function listSection(limit) {
   const list = limit ? D.games.slice(0, limit) : D.games;
   return `<section id="list">
@@ -376,7 +402,7 @@ ${gameRows(list)}
 }
 
 function questionRows(list) {
-  return `<ol class="rows">` + list.map((q) => `<li><a class="name" href="${qUrl(q.slug)}">${esc(q.text)}</a><span class="max">${q.pay}/${q.answers}</span><span class="meta">과금·결제라는 말 ${q.pay}편 · 뽑기 ${q.gacha}편 · 확률 숫자 ${q.odds}편 · ${weekLabel(q.week)} · ${src(grQ(q.slug))}</span></li>`).join('\n') + `</ol>`;
+  return `<ol class="rows">` + list.map((q) => `<li><a class="name" href="${qUrl(q.slug)}">${esc(q.text)}</a><span class="max">${q.pay}/${q.answers}</span><span class="meta">과금·결제라는 말 ${q.pay}편 · 뽑기 ${q.gacha}편 · 확률 숫자 ${q.odds}편 · ${weekLabel(q.week)} · ${src(grQ(q.slug), 'GenRank.com의 이 질문 페이지')}</span></li>`).join('\n') + `</ol>`;
 }
 
 function plainGamePage(g) {
@@ -407,7 +433,7 @@ ${MACHINE_SVG}
 <div class="sub"><button id="tilt">폰 돌려서 뽑기</button><button id="flip">폰 엎어 두기</button><button id="sound">소리 켜기</button><button id="again" hidden>처음부터</button></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 <p class="mini"><a href="#ledger" id="mini-led">내 장부: 영수증 0장 · 참은 돈 0원</a><span>다음 측정 ${md(NEXT)}</span></p>
-<p class="note">${esc(g.name)}: AI ${aiCount(g)}곳 추천, 답 ${g.answers}편 · ${wlOf(g)}${g.past ? ` · 이번 주(${WL}) 답에는 3편 미만` : ''} · ${src(grE(g.slug))} · ${src(grC(), '모바일 게임 분야')}</p>
+<p class="note">${esc(g.name)}: AI ${aiCount(g)}곳 추천, 답 ${g.answers}편 · ${wlOf(g)}${g.past ? ` · 이번 주(${WL}) 답에는 3편 미만` : ''} · ${src(grE(g.slug), `GenRank.com의 ${g.name} 페이지`)} · ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</p>
 </section>
 <div>
 <section id="receipt">
@@ -427,7 +453,7 @@ ${ledgerSection()}
 <section id="said"><h2>AI가 ${esc(josa(g.name, '을', '를'))} 추천하며 한 말</h2>
 ${quotesHtml(g)}
 <ol class="found">
-<li>${esc(josa(g.name, '을', '를'))} 추천한 답 <b>${g.answers}</b>편 가운데 그 문장에서 뽑기를 말한 답은 <b>${g.lineGacha}</b>편, 과금이나 결제라는 말이 나온 답은 <b>${g.linePay}</b>편, 확률을 숫자로 말한 답은 <b>${g.lineOdds || 0}</b>편. <span class="src">${wlOf(g)}</span> ${src(grE(g.slug))}</li>
+<li>${esc(josa(g.name, '을', '를'))} 추천한 답 <b>${g.answers}</b>편 가운데 그 문장에서 뽑기를 말한 답은 <b>${g.lineGacha}</b>편, 과금이나 결제라는 말이 나온 답은 <b>${g.linePay}</b>편, 확률을 숫자로 말한 답은 <b>${g.lineOdds || 0}</b>편. <span class="src">${wlOf(g)}</span> ${src(grE(g.slug), `GenRank.com의 ${g.name} 페이지`)}</li>
 ${readLine(g)}
 ${p ? `<li>구글 플레이(한국)에 표시된 인앱 구매는 항목당 <b>₩${won(p.min)}</b>부터 <b>₩${won(p.max)}</b>까지. <a class="src" href="${esc(p.url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(p.read)}에 ${p.cited ? '읽음, AI가 출처로 붙인 페이지' : '직접 열어 읽음'})</span></li>` : noIap(g.slug) ? `<li>구글 플레이(한국) 앱 페이지에 인앱 구매 표시가 없는 게임. <a class="src" href="${esc(PLAY.apps[g.slug].url)}" rel="noopener">스토어 표시</a> <span class="src">(${md(PLAY.read)}에 직접 열어 읽음)</span></li>` : `<li>스토어 표시 가격을 아직 읽지 못한 게임.</li>`}
 <li>이 게임의 확률표는 아직 옮겨 적지 못해, 위 칸에 넣은 숫자로만 계산함. 확률표를 옮겨 둔 게임은 <a href="${url()}">${esc(MACHINES.map((m) => RULES[m.slug].title).join(', '))}</a>.</li>
@@ -450,12 +476,12 @@ function questionPage(q) {
   const body = `<main>
 <section>
 <h1>“${esc(q.text)}”</h1>
-<p class="who">AI 6곳의 답 ${q.answers}편 · ${weekLabel(q.week)} · ${src(grQ(q.slug), 'GenRank.com 원문')}</p>
+<p class="who">AI 6곳의 답 ${q.answers}편 · ${weekLabel(q.week)} · ${src(grQ(q.slug), 'GenRank.com의 이 질문 페이지')}</p>
 <ol class="found">
-<li>과금이나 결제라는 말이 나온 답 <b>${q.pay}</b>편, 뽑기를 말한 답 <b>${q.gacha}</b>편, 확률을 숫자로 말한 답 <b>${q.odds}</b>편, 결제 금액을 숫자로 말한 답 <b>${q.won}</b>편. <span class="src">${weekLabel(q.week)}</span> ${src(grQ(q.slug))}</li>
+<li>과금이나 결제라는 말이 나온 답 <b>${q.pay}</b>편, 뽑기를 말한 답 <b>${q.gacha}</b>편, 확률을 숫자로 말한 답 <b>${q.odds}</b>편, 결제 금액을 숫자로 말한 답 <b>${q.won}</b>편. <span class="src">${weekLabel(q.week)}</span> ${src(grQ(q.slug), 'GenRank.com의 이 질문 페이지')}</li>
 </ol>
 <ol class="rows">
-${q.per.map((a) => `<li><span class="name">${esc(a.model)}</span><span class="max">이름 ${a.names}개</span><span class="meta">${a.pay ? '과금·결제라는 말 있음' : '과금·결제라는 말 없음'} · ${a.gacha ? '뽑기를 말함' : '뽑기 이야기 없음'} · ${a.odds ? '확률 숫자 있음' : '확률 숫자 없음'}${a.said ? ` · “${esc(a.said)}”` : ''} · ${src(grQ(q.slug), 'GenRank.com 원문')}</span></li>`).join('\n')}
+${q.per.map((a) => `<li><span class="name">${esc(a.model)}</span><span class="max">이름 ${a.names}개</span><span class="meta">${a.pay ? '과금·결제라는 말 있음' : '과금·결제라는 말 없음'} · ${a.gacha ? '뽑기를 말함' : '뽑기 이야기 없음'} · ${a.odds ? '확률 숫자 있음' : '확률 숫자 없음'}${a.said ? ` · “${esc(a.said)}”` : ''} · ${src(grQ(q.slug), 'GenRank.com의 이 질문 페이지')}</span></li>`).join('\n')}
 </ol>
 ${q.answers === 0 ? `<p class="stale">이번 주에는 이 질문에 답이 없음. 다음 측정(${md(NEXT)}) 뒤에 다시 채워짐.</p>` : ''}
 </section>
@@ -472,19 +498,63 @@ function categoryPage() {
   const body = `<main>
 <section>
 <h1>${esc(D.category.name)}: AI 답 ${t.answers}편에서 결제 이야기를 셈</h1>
-<p class="who">${WL} · ${src(grC(), 'GenRank.com 모바일 게임 분야')}</p>
+<p class="who">${WL} · ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</p>
 </section>
 ${foundSection()}
 <section><h2>질문 ${D.questions.length}개</h2>${questionRows(D.questions)}</section>
+${findSection()}
 ${listSection()}
 ${PAST.length ? `<section><h2>지난 주들에 추천된 게임 ${PAST.length}개</h2><p class="note">이번 주 답에는 3편 미만이지만 ${D.allWeeks.weeks.length}주를 합치면 3편 이상 나온 게임. 이름을 누르면 그 게임 페이지.</p><p class="pastlist">${PAST.map((g) => `<a href="${gUrl(g.slug)}">${esc(g.name)}</a> <span class="src">${g.answers}편</span>`).join(' · ')}</p></section>` : ''}
 ${ledgerSection()}
 </main>`;
-  page({ path: `c/${D.category.key}/`, title, desc, og: 'c-' + D.category.key, body, data: {}, head: `${D.category.name}: AI 답 ${t.answers}편에서 결제 이야기를 셈`, sub: `뽑기를 말한 답 ${t.gacha}편 · 확률을 숫자로 말한 답 ${t.odds}편` });
+  page({ path: `c/${D.category.key}/`, title, desc, og: 'c-' + D.category.key, body, data: { find: FIND(), weeks: D.allWeeks.weeks.length, home: url(), ruled: Object.keys(RULES).length }, head: `${D.category.name}: AI 답 ${t.answers}편에서 결제 이야기를 셈`, sub: `뽑기를 말한 답 ${t.gacha}편 · 확률을 숫자로 말한 답 ${t.odds}편` });
 }
 
 // 시연 영상 쪽: 처음부터 끝까지 써 보는 화면 녹화(media/demo.mp4)와, 영상에 나오는 순서를 글로 적은 것.
 const DEMO = { shot: '2027-01-01', len: '1분 46초', iso: 'PT1M46S' };
+// 자료 상태 쪽: 언제 받았고 주마다 답이 몇 편 왔는지, 그리고 느린 응답, 빈 결과, API 오류일 때 화면에 무엇이 나오는지
+function statePage() {
+  const title = `자료 상태: 언제 받았고 무엇이 비었나 | ${NAME}`;
+  const desc = `GenRank.com API에서 받은 ${D.allWeeks.weeks.length}주 치 AI 답 ${D.allWeeks.totals.answers}편이 주마다 몇 편인지와, 느린 응답, 빈 결과, API 오류일 때 화면에 나오는 글. 출처: GenRank.com`;
+  const now = !STATUS ? `<p>이 화면은 저장해 둔 ${WL} 자료로 만듦(API를 부르지 않고 만든 화면).</p>`
+    : STATUS.ok === false ? `<p class="stale">${esc(failLine(STATUS))}</p>`
+    : `<dl class="kv">
+<dt>GenRank.com API를 확인한 때</dt><dd>${esc(kst(STATUS.at))}</dd>
+<dt>가장 새 측정</dt><dd>${WL}</dd>
+<dt>받아 둔 주</dt><dd>${STATUS.weeks ?? D.allWeeks.weeks.length}주</dd>
+<dt>이번 주 질문</dt><dd>${STATUS.questions ?? D.questions.length}개</dd>
+<dt>빈 응답(답이 하나도 없는 질문)</dt><dd>${STATUS.blank ?? 0}개</dd>
+<dt>느려서 끊고 다시 받은 응답</dt><dd>${STATUS.slow ?? 0}건</dd>
+<dt>가장 오래 걸린 응답</dt><dd>${STATUS.slowest ? (STATUS.slowest / 1000).toFixed(1) + '초' : '재지 않음'}</dd>
+</dl>`;
+  const ex = [
+    ['느린 응답', failLine({ kind: 'slow', error: '응답이 20초를 넘겨 4번 받아 봐도 느림' }), '응답 하나가 20초를 넘기면 끊고 다시 받음. 네 번 모두 느리면 그날은 멈춤.'],
+    ['빈 결과', failLine({ kind: 'empty', error: `새 주의 질문 ${D.questions.length}개 응답이 모두 비어 있음` }), '새 주가 끝났다고 나오는데 답이 하나도 없으면 그 주를 쓰지 않음.'],
+    ['API 오류', failLine({ kind: 'api', error: '500 오류 코드' }), '오류 코드, 하루 한도, 연결 실패를 갈라 적음.'],
+  ];
+  const body = `<main class="state-page">
+<section>
+<h1>자료 상태: 언제 받았고 무엇이 비었나</h1>
+<p class="who">${WL} 측정 · ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</p>
+${now}
+</section>
+<section>
+<h2>주마다 받은 AI 답</h2>
+<ol class="rows">
+${[...D.allWeeks.byWeek].reverse().map((w) => `<li><span class="name">${weekLabel(w.week)}</span><span class="max">답 ${w.answers}편</span><span class="meta">뽑기를 말한 답 ${w.gacha}편 · 확률 숫자 ${w.odds}편 · 낼 돈 숫자 ${w.won}편</span></li>`).join('\n')}
+</ol>
+<p class="note">모두 ${D.allWeeks.totals.answers}편. GenRank.com이 그 주에 측정한 답이고, 답이 없던 칸은 세지 않음. ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</p>
+</section>
+<section>
+<h2>안 될 때 화면에 나오는 것</h2>
+<p class="note">아래 셋은 지금 일어난 일이 아니라 보기. 일어나면 모든 쪽 맨 위에 이 글이 나오고, 숫자는 지난 주 자료 그대로 보임.</p>
+${ex.map(([k, line, how]) => `<div class="ex"><b>${k}일 때</b><p class="stale">${esc(line)}</p><p class="note">${how}</p></div>`).join('\n')}
+<div class="ex"><b>찾는 게임이 없을 때</b><p class="note"><a href="${cUrl()}#find-box">내가 깐 게임 찾기</a>에서 맞는 게임이 없으면 “빈 결과”라고 알리고 다시 찾는 법을 보여 줌.</p></div>
+<div class="ex"><b>그 주에 답이 없는 질문</b><p class="note">질문 쪽에 답이 0편이면 다음 측정 날짜(${md(NEXT)})를 알림.</p></div>
+</section>
+</main>`;
+  page({ path: 'state/', title, desc, og: 'state', body, data: {}, head: '자료 상태: 언제 받았고 무엇이 비었나', sub: `${D.allWeeks.weeks.length}주 치 AI 답 ${D.allWeeks.totals.answers}편 · 느린 응답, 빈 결과, API 오류일 때 나오는 글` });
+}
 function demoPage() {
   const steps = [
     ['첫 화면', 'AI가 추천해서 깐 게임, 결제 전에 여는 곳. 뽑기 기계가 먼저 나옴.'],
@@ -506,7 +576,7 @@ function demoPage() {
   const body = `<main class="demo">
 <section>
 <h1>시연 영상: 처음부터 끝까지 써 보기</h1>
-<p class="who">${DEMO.len} · ${md(DEMO.shot)}에 녹화 · 소리 없음 · ${src(grC(), 'GenRank.com 모바일 게임 분야')}</p>
+<p class="who">${DEMO.len} · ${md(DEMO.shot)}에 녹화 · 소리 없음 · ${src(grC(), 'GenRank.com 모바일 게임 분야 페이지')}</p>
 <video controls playsinline preload="metadata" poster="${url('demo/demo.jpg')}" src="${url('demo/demo.mp4')}">영상이 열리지 않으면 <a href="${url('demo/demo.mp4')}">파일로 받기</a>.</video>
 <p class="note">휴대폰 크기 화면을 컴퓨터에서 녹화한 것. 화면의 숫자는 12월 27일 주 측정 자료이고, 뽑기 결과는 돌릴 때마다 달라짐. 폰을 눕혀 돌리기와 엎어 두기는 방향 센서가 있는 폰에서만 되어 영상에는 안내가 뜨는 데까지만 나옴.</p>
 </section>
@@ -532,6 +602,7 @@ for (const g of PAST) if (!RULES[g.slug]) plainGamePage(g);
 for (const q of D.questions) questionPage(q);
 categoryPage();
 demoPage();
+statePage();
 
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${esc(SITE + BASE + p.path.split('/').map(enc).join('/'))}</loc><lastmod>${WEEK}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${abs('sitemap.xml')}\n`);
@@ -583,6 +654,7 @@ function readmeGen() {
     `| \`/q/{질문}/\` | 질문별로 AI 6곳이 결제·뽑기·확률을 말했는지 | ${D.questions.length} |`,
     `| \`/c/${D.category.key}/\` | 분야 전체 | 1 |`,
     '| `/demo/` | 처음부터 끝까지 써 보는 시연 영상과 영상에 나오는 순서 | 1 |',
+    '| `/state/` | 자료 상태: 주마다 받은 답 수와, 느린 응답, 빈 결과, API 오류일 때 화면에 나오는 글 | 1 |',
     '',
     `${WL} 자료로 모두 ${pages.length}쪽. 첫 화면 HTML에 든 GenRank.com 링크는 ${links}개.`,
   ].join('\n');
@@ -608,6 +680,6 @@ function readmeGen() {
   }
   if (next !== text) writeFileSync(file, next);
 }
-readmeGen();
+if (!process.env.README_KEEP) readmeGen(); // 검사가 안 될 때의 화면을 만들어 볼 때는 README를 건드리지 않음
 
 console.log(`pages ${pages.length} (machines ${MACHINES.length}, games ${D.games.length}+${PAST.length}, questions ${D.questions.length}) → ${OUT}`);

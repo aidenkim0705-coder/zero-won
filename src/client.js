@@ -40,6 +40,27 @@
   }
   drawLedger();
 
+  // ---------- 내가 깐 게임 찾기(분야 페이지) ----------
+  // 이름을 치면 맞는 게임이 줄로 나오고, 맞는 게임이 없으면 없다고 알리고 다음에 할 일을 보여 줌(빈 결과)
+  function drawFind() {
+    var box = $('#find'), out = $('#find-out'), ol = $('#find-list');
+    if (!box || !out || !ol || !D.find) return;
+    var q = box.value.replace(/\s+/g, '').toLowerCase();
+    if (!q) { ol.hidden = true; ol.innerHTML = ''; out.textContent = D.weeks + '주 동안 AI 답 3편 이상에 나온 게임 ' + D.find.length + '개 가운데서 찾음.'; return; }
+    var hit = D.find.filter(function (g) { return (g.n + ' ' + g.a).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0; });
+    if (!hit.length) {
+      ol.hidden = true; ol.innerHTML = '';
+      out.innerHTML = '빈 결과: "' + esc(box.value.trim()) + '"는 AI 답 3편 이상에 나온 게임 ' + D.find.length + '개 안에 없음. 줄임말 말고 게임 이름으로 다시 찾거나 아래 목록에서 고르면 됨. 공개 확률을 읽어 둔 게임 ' + D.ruled + '개는 <a href="' + D.home + '">첫 화면</a>에서 바로 돌려 볼 수 있음.';
+      return;
+    }
+    out.textContent = '"' + box.value.trim() + '"로 찾은 게임 ' + hit.length + '개.';
+    ol.hidden = false;
+    ol.innerHTML = hit.slice(0, 12).map(function (g) {
+      return '<li><a class="name" href="' + g.u + '">' + esc(g.n) + '</a><span class="max">AI 답 ' + g.c + '편</span><span class="meta">' + esc(g.w) + ' · ' + (g.m ? '공개 확률로 바로 돌려 봄' : '확률 숫자 셋을 넣어 돌려 봄') + ' · <a class="src" href="' + g.e + '" rel="noopener">GenRank.com의 ' + esc(g.n) + ' 페이지</a></span></li>';
+    }).join('');
+  }
+  on('#find', 'input', drawFind);
+
   if (!D.rule) return; // 기계가 없는 페이지(질문, 분야)는 여기까지
 
   var rule = D.rule;

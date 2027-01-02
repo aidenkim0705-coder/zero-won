@@ -24,7 +24,7 @@ const origin = `http://localhost:${server.address().port}`;
 const pagesList = JSON.parse(readFileSync(join(DIR, 'pages.json'), 'utf8'));
 const pick = (re) => pagesList.find((p) => re.test(p.path)).path;
 const custom = pagesList.filter((p) => /^g\//.test(p.path)).map((p) => p.path).find((p) => /"custom":true/.test(readFileSync(join(DIR, p, 'index.html'), 'utf8')));
-const TARGETS = { 첫화면: '', 게임: custom, 질문: pick(/^q\//), 분야: pick(/^c\//), 시연: 'demo/' };
+const TARGETS = { 첫화면: '', 게임: custom, 질문: pick(/^q\//), 분야: pick(/^c\//), 시연: 'demo/', 자료상태: 'state/' };
 const WIDTHS = [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1280, 800]];
 
 const fails = [];
@@ -117,6 +117,19 @@ const r404 = await page.goto(origin + BASE + 'g/none/', { waitUntil: 'load' });
 flow['없는 주소는 안내 화면'] = r404.status() === 404 && /없는 주소/.test(await page.textContent('h1'));
 await page.goto(origin + BASE + 'demo/', { waitUntil: 'load' });
 flow['시연 영상 쪽에 영상과 순서 13가지'] = (await page.locator('video[src$="demo.mp4"]').count()) === 1 && (await page.locator('.demo ol li').count()) === 13 && existsSync(join(DIR, 'demo', 'demo.mp4'));
+// 게임 찾기: 있는 이름이면 그 게임으로 가는 줄이 나오고, 없는 이름이면 빈 결과라고 알림
+await page.goto(origin + BASE + TARGETS.분야, { waitUntil: 'load' });
+await page.fill('#find', '원신');
+flow['게임 찾기: 원신을 치면 원신 쪽으로 가는 줄'] = (await page.locator('#find-list a.name[href*="genshin"]').count()) === 1 && (await page.locator('#find-list li a[href*="genrank.com/ko-kr/e/"]').count()) === (await page.locator('#find-list li').count()) && /찾은 게임 \d+개/.test(await page.textContent('#find-out'));
+await page.fill('#find', '세상에없는게임');
+flow['게임 찾기: 없는 이름이면 빈 결과라고 알림'] = /^빈 결과: "세상에없는게임"/.test(await page.textContent('#find-out')) && (await page.locator('#find-list').isHidden());
+await page.fill('#find', '');
+flow['게임 찾기: 지우면 처음 안내로 돌아감'] = /가운데서 찾음/.test(await page.textContent('#find-out'));
+// 자료 상태: 모든 쪽 아래에 한 줄, 자세한 쪽에는 주마다 받은 답 수와 안 될 때 나오는 글 세 가지
+flow['모든 쪽 아래에 자료 상태 한 줄'] = pagesList.every((p) => /<p class="state">자료 상태:/.test(readFileSync(join(DIR, p.path, 'index.html'), 'utf8')));
+await page.goto(origin + BASE + 'state/', { waitUntil: 'load' });
+const exText = await page.locator('.state-page .ex .stale').allTextContents();
+flow['자료 상태 쪽에 느린 응답, 빈 결과, API 오류일 때 나오는 글'] = exText.length === 3 && /^느린 응답:/.test(exText[0]) && /^빈 결과:/.test(exText[1]) && /^API 오류:/.test(exText[2]) && (await page.locator('.state-page .rows li').count()) >= 1;
 for (const [what, ok] of Object.entries(flow)) check(ok, '써 보기 실패: ' + what);
 await ctx.close();
 await browser.close();
